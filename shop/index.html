@@ -117,7 +117,7 @@
   .ph { position:relative; aspect-ratio:1/1; border-radius:20px; display:grid; place-items:center; overflow:hidden; color:#9FB3AC; font-size:2.8rem; font-weight:800;
     background:linear-gradient(140deg,#F6FAF8,#E8F2EE); }
   .ph.wait::before { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%); background-size:200% 100%; animation:shimmer 1.3s infinite; }
-  .ph img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s var(--ease); animation:fade .4s ease both; }
+  .ph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s var(--ease); animation:fade .4s ease both; }
   .off { position:absolute; top:10px; inset-inline-start:10px; background:linear-gradient(135deg,var(--danger),var(--orange)); color:#fff; font-weight:800; font-size:.85rem; padding:4px 10px; border-radius:999px; box-shadow:0 6px 14px rgba(229,72,77,.4); direction:ltr; }
   .soldout { position:absolute; inset:0; display:grid; place-items:center; background:rgba(255,255,255,.6); color:var(--ink); font-size:.95rem; font-weight:800; }
   .info { padding:12px 4px 2px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; flex:1; }

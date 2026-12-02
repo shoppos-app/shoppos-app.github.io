@@ -125,6 +125,7 @@
   .card.incart .name { color:var(--green2); }
   .tags { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
   .tag { padding:4px 11px; border-radius:999px; font-size:.78rem; font-weight:700; background:var(--mint); color:var(--green2); border:1px solid var(--mint2); }
+  .tag.qty { background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE; }
   .tag.red { background:#FFF1F1; color:var(--danger); border-color:#FECACA; }
   .bottom { align-self:stretch; margin-top:auto; padding-top:10px; border-top:1.5px solid #EEF3F1; display:flex; flex-direction:column-reverse; align-items:center; gap:10px; }
   .prices { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:2px 8px; line-height:1.25; }
@@ -344,7 +345,7 @@ const T = {
         cod:'💵 Pay cash on delivery', send:'Send order', sending:'Sending…', back:'Back', fill:'Please fill in your name, phone, city and address.',
         badPhone:'Please enter a correct phone number.', failed:'Could not send the order. Check the internet and try again.',
         refused:'The shop is not taking orders right now.', doneTitle:'Order received!', doneText:'Thank you. The shop will call you soon to confirm your order.',
-        again:'Order something else', call:'Call', powered:'Online shop', privacy:'Privacy', items:'items', free:'Free', offers:'🔥 Offers', until:'Offer until', openNow:'Open now', closedNow:'Closed', whatsapp:'WhatsApp', prev:'Previous', next:'Next', showing:'{a}–{b} of {n} items', visit:'Visit us', shopAddr:'Address', hours:'Working hours', map:'Open in Maps', about:'About us', contact:'Contact', madeWith:'This online shop was made with', createOwn:'Make your own online shop', added:'Added to cart', noResults:'No items found', perPage:'Page', sortNew:'Newest', sortLow:'Price: low to high', sortHigh:'Price: high to low', sortName:'Name A–Z', sortOff:'Offers first', buy:'Order items', menu:'Shop info', languages:'Language', close:'Close', },
+        again:'Order something else', call:'Call', powered:'Online shop', privacy:'Privacy', items:'items', free:'Free', offers:'🔥 Offers', until:'Offer until', openNow:'Open now', closedNow:'Closed', whatsapp:'WhatsApp', prev:'Previous', next:'Next', showing:'{a}–{b} of {n} items', visit:'Visit us', shopAddr:'Address', hours:'Working hours', map:'Open in Maps', about:'About us', contact:'Contact', madeWith:'This online shop was made with', createOwn:'Make your own online shop', added:'Added to cart', noResults:'No items found', perPage:'Page', sortNew:'Newest', sortLow:'Price: low to high', sortHigh:'Price: high to low', sortName:'Name A–Z', sortOff:'Offers first', buy:'Order items', menu:'Shop info', languages:'Language', close:'Close', left:'{n} left', },
   ar: { loading:'جارٍ التحميل…', notFound:'لم يتم العثور على هذا المتجر. تحقق من الرابط.', closed:'هذا المتجر لا يستقبل الطلبات حالياً.',
         search:'ابحث عن المواد', all:'الكل', add:'أضف', out:'غير متوفر', viewCart:'عرض السلة', cart:'سلتك', empty:'سلتك فارغة',
         subtotal:'المواد', fee:'التوصيل', total:'المجموع', checkout:'إتمام الطلب', name:'اسمك', phone:'رقم الهاتف', city:'المدينة',
@@ -352,7 +353,7 @@ const T = {
         cod:'💵 الدفع نقداً عند الاستلام', send:'أرسل الطلب', sending:'جارٍ الإرسال…', back:'رجوع', fill:'يرجى إدخال الاسم والهاتف والمدينة والعنوان.',
         badPhone:'يرجى إدخال رقم هاتف صحيح.', failed:'تعذر إرسال الطلب. تحقق من الإنترنت وحاول مرة أخرى.',
         refused:'المتجر لا يستقبل الطلبات حالياً.', doneTitle:'تم استلام طلبك!', doneText:'شكراً لك. سيتصل بك المتجر قريباً لتأكيد الطلب.',
-        again:'اطلب شيئاً آخر', call:'اتصال', powered:'متجر إلكتروني', privacy:'الخصوصية', items:'مواد', free:'مجاني', offers:'🔥 العروض', until:'العرض حتى', openNow:'مفتوح الآن', closedNow:'مغلق', whatsapp:'واتساب', prev:'السابق', next:'التالي', showing:'{a}–{b} من {n} مادة', visit:'زورونا', shopAddr:'العنوان', hours:'ساعات العمل', map:'افتح في الخرائط', about:'من نحن', contact:'تواصل معنا', madeWith:'تم إنشاء هذا المتجر الإلكتروني بواسطة', createOwn:'أنشئ متجرك الإلكتروني', added:'أُضيف إلى السلة', noResults:'لا توجد مواد', perPage:'صفحة', sortNew:'الأحدث', sortLow:'السعر: من الأقل', sortHigh:'السعر: من الأعلى', sortName:'الاسم أ–ي', sortOff:'العروض أولاً', buy:'اطلب المواد', menu:'معلومات المتجر', languages:'اللغة', close:'إغلاق', },
+        again:'اطلب شيئاً آخر', call:'اتصال', powered:'متجر إلكتروني', privacy:'الخصوصية', items:'مواد', free:'مجاني', offers:'🔥 العروض', until:'العرض حتى', openNow:'مفتوح الآن', closedNow:'مغلق', whatsapp:'واتساب', prev:'السابق', next:'التالي', showing:'{a}–{b} من {n} مادة', visit:'زورونا', shopAddr:'العنوان', hours:'ساعات العمل', map:'افتح في الخرائط', about:'من نحن', contact:'تواصل معنا', madeWith:'تم إنشاء هذا المتجر الإلكتروني بواسطة', createOwn:'أنشئ متجرك الإلكتروني', added:'أُضيف إلى السلة', noResults:'لا توجد مواد', perPage:'صفحة', sortNew:'الأحدث', sortLow:'السعر: من الأقل', sortHigh:'السعر: من الأعلى', sortName:'الاسم أ–ي', sortOff:'العروض أولاً', buy:'اطلب المواد', menu:'معلومات المتجر', languages:'اللغة', close:'إغلاق', left:'متبقي {n}', },
   ckb:{ loading:'چاوەڕێ بکە…', notFound:'ئەم فرۆشگایە نەدۆزرایەوە. لینکەکە بپشکنە.', closed:'ئەم فرۆشگایە ئێستا داواکاری وەرناگرێت.',
         search:'گەڕان بۆ کاڵا', all:'هەموو', add:'زیادکردن', out:'نەماوە', viewCart:'بینینی سەبەتە', cart:'سەبەتەکەت', empty:'سەبەتەکەت بەتاڵە',
         subtotal:'کاڵاکان', fee:'گەیاندن', total:'کۆی گشتی', checkout:'تەواوکردنی داواکاری', name:'ناوت', phone:'ژمارەی مۆبایل', city:'شار',
@@ -360,7 +361,7 @@ const T = {
         cod:'💵 پارەدان بە نەقد لە کاتی گەیاندن', send:'ناردنی داواکاری', sending:'دەنێردرێت…', back:'گەڕانەوە', fill:'تکایە ناو، ژمارە، شار و ناونیشان بنووسە.',
         badPhone:'تکایە ژمارەیەکی دروست بنووسە.', failed:'داواکارییەکە نەنێردرا. ئینتەرنێت بپشکنە و دووبارە هەوڵبدەرەوە.',
         refused:'فرۆشگاکە ئێستا داواکاری وەرناگرێت.', doneTitle:'داواکارییەکەت گەیشت!', doneText:'سوپاس. فرۆشگاکە بەم زووانە پەیوەندیت پێوە دەکات بۆ دڵنیاکردنەوە.',
-        again:'شتێکی تر داوا بکە', call:'پەیوەندی', powered:'فرۆشگای ئۆنلاین', privacy:'تایبەتمەندی', items:'کاڵا', free:'بەخۆڕایی', offers:'🔥 داشکاندن', until:'داشکاندن تا', openNow:'ئێستا کراوەیە', closedNow:'داخراوە', whatsapp:'واتسئاپ', prev:'پێشوو', next:'دواتر', showing:'{a}–{b} لە {n} کاڵا', visit:'سەردانمان بکەن', shopAddr:'ناونیشان', hours:'کاتی کارکردن', map:'لە نەخشە بیکەرەوە', about:'دەربارەی ئێمە', contact:'پەیوەندی', madeWith:'ئەم فرۆشگا ئۆنلاینە دروستکراوە بە', createOwn:'فرۆشگای ئۆنلاینی خۆت دروست بکە', added:'خرایە سەبەتە', noResults:'هیچ کاڵایەک نەدۆزرایەوە', perPage:'پەڕە', sortNew:'نوێترین', sortLow:'نرخ: کەم بۆ زۆر', sortHigh:'نرخ: زۆر بۆ کەم', sortName:'ناو ئ–ی', sortOff:'داشکاندن یەکەم', buy:'کڕینی کاڵاکان', menu:'زانیاری فرۆشگا', languages:'زمان', close:'داخستن', },
+        again:'شتێکی تر داوا بکە', call:'پەیوەندی', powered:'فرۆشگای ئۆنلاین', privacy:'تایبەتمەندی', items:'کاڵا', free:'بەخۆڕایی', offers:'🔥 داشکاندن', until:'داشکاندن تا', openNow:'ئێستا کراوەیە', closedNow:'داخراوە', whatsapp:'واتسئاپ', prev:'پێشوو', next:'دواتر', showing:'{a}–{b} لە {n} کاڵا', visit:'سەردانمان بکەن', shopAddr:'ناونیشان', hours:'کاتی کارکردن', map:'لە نەخشە بیکەرەوە', about:'دەربارەی ئێمە', contact:'پەیوەندی', madeWith:'ئەم فرۆشگا ئۆنلاینە دروستکراوە بە', createOwn:'فرۆشگای ئۆنلاینی خۆت دروست بکە', added:'خرایە سەبەتە', noResults:'هیچ کاڵایەک نەدۆزرایەوە', perPage:'پەڕە', sortNew:'نوێترین', sortLow:'نرخ: کەم بۆ زۆر', sortHigh:'نرخ: زۆر بۆ کەم', sortName:'ناو ئ–ی', sortOff:'داشکاندن یەکەم', buy:'کڕینی کاڵاکان', menu:'زانیاری فرۆشگا', languages:'زمان', close:'داخستن', left:'{n} ماوە', },
 };
 
 
@@ -642,7 +643,7 @@ function actionHtml(i) {
   const k = String(i.k), qty = cart[k] || 0;
   if (!i.s) return `<span class="outlbl">${t('out')}</span>`;
   return `<div class="stepper"><button class="minus" data-a="-" data-k="${k}" ${qty ? '' : 'disabled'} aria-label="-">−</button>` +
-    `<span>${qty}</span><button class="plus" data-a="+" data-k="${k}" ${store.open ? '' : 'disabled'} aria-label="+">+</button></div>`;
+    `<span>${qty}</span><button class="plus" data-a="+" data-k="${k}" ${store.open && !(i.q > 0 && qty >= Math.max(1, Math.floor(i.q))) ? '' : 'disabled'} aria-label="+">+</button></div>`;
 }
 
 function priceHtml(i) {
@@ -673,7 +674,8 @@ function renderGrid(animate) {
       const off = i.d > 0 ? `<span class="off">-${i.d}%</span>` : '';
       const sold = !i.s ? `<span class="soldout">${t('out')}</span>` : '';
       const tags = (i.c ? `<span class="tag">${esc(i.c)}</span>` : '') +
-        (i.d > 0 && i.de ? `<span class="tag red">⏳ ${t('until')} <bdi dir="ltr">${esc(i.de)}</bdi></span>` : '');
+        (i.d > 0 && i.de ? `<span class="tag red">⏳ ${t('until')} <bdi dir="ltr">${esc(i.de)}</bdi></span>` : '') +
+        (i.s && i.q > 0 ? `<span class="tag qty">📦 ${t('left').replace('{n}', `<bdi dir="ltr">${qtyText(i.q)}</bdi>`)}</span>` : '');
       return `<div class="card ${i.d > 0 ? 'sale' : ''} ${qty ? 'incart' : ''}" style="--i:${n}" data-card="${k}">
         <div class="ph${wait}" data-k="${k}"${hasPack ? ` data-pk="${i.pk}"` : ''}>${img}${off}${sold}</div>
         <div class="info"><div class="name">${esc(i.n)}</div>${tags ? `<div class="tags">${tags}</div>` : ''}
@@ -727,9 +729,15 @@ function toast(text) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
 }
 
+// "12" / "2.5" (stock can be in kg / meters).
+function qtyText(q) { return Number.isInteger(q) ? String(q) : String(Math.round(q * 100) / 100); }
+
 function change(k, d) {
   const before = cart[k] || 0;
-  const n = Math.max(0, Math.min(99, before + d));
+  const it0 = items.find(x => String(x.k) === k);
+  // When the shop shows how many are left, the cart can't go above that.
+  const cap = it0 && it0.q > 0 ? Math.max(1, Math.floor(it0.q)) : 99;
+  const n = Math.max(0, Math.min(Math.min(99, cap), before + d));
   if (n === 0) delete cart[k]; else cart[k] = n;
   store_set(`cart_${slug}`, cart);
   // Update only this item's button (no redraw, no jumping).

@@ -127,6 +127,11 @@
   .card.incart .name { color:var(--green2); }
   .tags { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
   .tag { padding:4px 11px; border-radius:999px; font-size:.78rem; font-weight:700; background:var(--mint); color:var(--green2); border:1px solid var(--mint2); }
+  /* Single | Packet switch (when the shop sells packets online) */
+  .seg { display:flex; background:#EEF4F1; border-radius:999px; padding:3px; gap:3px; margin-bottom:8px; }
+  .seg button { flex:1; border-radius:999px; padding:6px 4px; font-size:.8rem; font-weight:800; color:var(--muted,#64748B); white-space:nowrap; transition:background .2s, color .2s; }
+  .seg button.on { background:#fff; color:var(--green2); box-shadow:0 2px 8px rgba(15,23,42,.1); }
+  .ppack { font-size:.78rem; color:var(--muted,#64748B); font-weight:700; }
   .tag.qty { background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE; }
   .tag.red { background:#FFF1F1; color:var(--danger); border-color:#FECACA; }
   .bottom { align-self:stretch; margin-top:auto; padding-top:10px; border-top:1.5px solid #EEF3F1; display:flex; flex-direction:column-reverse; align-items:center; gap:10px; }
@@ -347,7 +352,7 @@ const T = {
         cod:'💵 Pay cash on delivery', send:'Send order', sending:'Sending…', back:'Back', fill:'Please fill in your name, phone, city and address.',
         badPhone:'Please enter a correct phone number.', failed:'Could not send the order. Check the internet and try again.',
         refused:'The shop is not taking orders right now.', doneTitle:'Order received!', doneText:'Thank you. The shop will call you soon to confirm your order.',
-        again:'Order something else', call:'Call', powered:'Online shop', privacy:'Privacy', items:'items', free:'Free', offers:'🔥 Offers', until:'Offer until', openNow:'Open now', closedNow:'Closed', whatsapp:'WhatsApp', prev:'Previous', next:'Next', showing:'{a}–{b} of {n} items', visit:'Visit us', shopAddr:'Address', hours:'Working hours', map:'Open in Maps', about:'About us', contact:'Contact', madeWith:'This online shop was made with', createOwn:'Make your own online shop', added:'Added to cart', noResults:'No items found', perPage:'Page', sortNew:'Newest', sortLow:'Price: low to high', sortHigh:'Price: high to low', sortName:'Name A–Z', sortOff:'Offers first', buy:'Order items', menu:'Shop info', languages:'Language', close:'Close', left:'{n} left', },
+        again:'Order something else', call:'Call', powered:'Online shop', privacy:'Privacy', items:'items', free:'Free', offers:'🔥 Offers', until:'Offer until', openNow:'Open now', closedNow:'Closed', whatsapp:'WhatsApp', prev:'Previous', next:'Next', showing:'{a}–{b} of {n} items', visit:'Visit us', shopAddr:'Address', hours:'Working hours', map:'Open in Maps', about:'About us', contact:'Contact', madeWith:'This online shop was made with', createOwn:'Make your own online shop', added:'Added to cart', noResults:'No items found', perPage:'Page', sortNew:'Newest', sortLow:'Price: low to high', sortHigh:'Price: high to low', sortName:'Name A–Z', sortOff:'Offers first', buy:'Order items', menu:'Shop info', languages:'Language', close:'Close', left:'{n} left', single:'Single', packet:'Packet', },
   ar: { loading:'جارٍ التحميل…', notFound:'لم يتم العثور على هذا المتجر. تحقق من الرابط.', closed:'هذا المتجر لا يستقبل الطلبات حالياً.',
         search:'ابحث عن المواد', all:'الكل', add:'أضف', out:'غير متوفر', viewCart:'عرض السلة', cart:'سلتك', empty:'سلتك فارغة',
         subtotal:'المواد', fee:'التوصيل', total:'المجموع', checkout:'إتمام الطلب', name:'اسمك', phone:'رقم الهاتف', city:'المدينة',
@@ -355,7 +360,7 @@ const T = {
         cod:'💵 الدفع نقداً عند الاستلام', send:'أرسل الطلب', sending:'جارٍ الإرسال…', back:'رجوع', fill:'يرجى إدخال الاسم والهاتف والمدينة والعنوان.',
         badPhone:'يرجى إدخال رقم هاتف صحيح.', failed:'تعذر إرسال الطلب. تحقق من الإنترنت وحاول مرة أخرى.',
         refused:'المتجر لا يستقبل الطلبات حالياً.', doneTitle:'تم استلام طلبك!', doneText:'شكراً لك. سيتصل بك المتجر قريباً لتأكيد الطلب.',
-        again:'اطلب شيئاً آخر', call:'اتصال', powered:'متجر إلكتروني', privacy:'الخصوصية', items:'مواد', free:'مجاني', offers:'🔥 العروض', until:'العرض حتى', openNow:'مفتوح الآن', closedNow:'مغلق', whatsapp:'واتساب', prev:'السابق', next:'التالي', showing:'{a}–{b} من {n} مادة', visit:'زورونا', shopAddr:'العنوان', hours:'ساعات العمل', map:'افتح في الخرائط', about:'من نحن', contact:'تواصل معنا', madeWith:'تم إنشاء هذا المتجر الإلكتروني بواسطة', createOwn:'أنشئ متجرك الإلكتروني', added:'أُضيف إلى السلة', noResults:'لا توجد مواد', perPage:'صفحة', sortNew:'الأحدث', sortLow:'السعر: من الأقل', sortHigh:'السعر: من الأعلى', sortName:'الاسم أ–ي', sortOff:'العروض أولاً', buy:'اطلب المواد', menu:'معلومات المتجر', languages:'اللغة', close:'إغلاق', left:'متبقي {n}', },
+        again:'اطلب شيئاً آخر', call:'اتصال', powered:'متجر إلكتروني', privacy:'الخصوصية', items:'مواد', free:'مجاني', offers:'🔥 العروض', until:'العرض حتى', openNow:'مفتوح الآن', closedNow:'مغلق', whatsapp:'واتساب', prev:'السابق', next:'التالي', showing:'{a}–{b} من {n} مادة', visit:'زورونا', shopAddr:'العنوان', hours:'ساعات العمل', map:'افتح في الخرائط', about:'من نحن', contact:'تواصل معنا', madeWith:'تم إنشاء هذا المتجر الإلكتروني بواسطة', createOwn:'أنشئ متجرك الإلكتروني', added:'أُضيف إلى السلة', noResults:'لا توجد مواد', perPage:'صفحة', sortNew:'الأحدث', sortLow:'السعر: من الأقل', sortHigh:'السعر: من الأعلى', sortName:'الاسم أ–ي', sortOff:'العروض أولاً', buy:'اطلب المواد', menu:'معلومات المتجر', languages:'اللغة', close:'إغلاق', left:'متبقي {n}', single:'قطعة', packet:'علبة', },
   ckb:{ loading:'چاوەڕێ بکە…', notFound:'ئەم فرۆشگایە نەدۆزرایەوە. لینکەکە بپشکنە.', closed:'ئەم فرۆشگایە ئێستا داواکاری وەرناگرێت.',
         search:'گەڕان بۆ کاڵا', all:'هەموو', add:'زیادکردن', out:'نەماوە', viewCart:'بینینی سەبەتە', cart:'سەبەتەکەت', empty:'سەبەتەکەت بەتاڵە',
         subtotal:'کاڵاکان', fee:'گەیاندن', total:'کۆی گشتی', checkout:'تەواوکردنی داواکاری', name:'ناوت', phone:'ژمارەی مۆبایل', city:'شار',
@@ -363,7 +368,7 @@ const T = {
         cod:'💵 پارەدان بە نەقد لە کاتی گەیاندن', send:'ناردنی داواکاری', sending:'دەنێردرێت…', back:'گەڕانەوە', fill:'تکایە ناو، ژمارە، شار و ناونیشان بنووسە.',
         badPhone:'تکایە ژمارەیەکی دروست بنووسە.', failed:'داواکارییەکە نەنێردرا. ئینتەرنێت بپشکنە و دووبارە هەوڵبدەرەوە.',
         refused:'فرۆشگاکە ئێستا داواکاری وەرناگرێت.', doneTitle:'داواکارییەکەت گەیشت!', doneText:'سوپاس. فرۆشگاکە بەم زووانە پەیوەندیت پێوە دەکات بۆ دڵنیاکردنەوە.',
-        again:'شتێکی تر داوا بکە', call:'پەیوەندی', powered:'فرۆشگای ئۆنلاین', privacy:'تایبەتمەندی', items:'کاڵا', free:'بەخۆڕایی', offers:'🔥 داشکاندن', until:'داشکاندن تا', openNow:'ئێستا کراوەیە', closedNow:'داخراوە', whatsapp:'واتسئاپ', prev:'پێشوو', next:'دواتر', showing:'{a}–{b} لە {n} کاڵا', visit:'سەردانمان بکەن', shopAddr:'ناونیشان', hours:'کاتی کارکردن', map:'لە نەخشە بیکەرەوە', about:'دەربارەی ئێمە', contact:'پەیوەندی', madeWith:'ئەم فرۆشگا ئۆنلاینە دروستکراوە بە', createOwn:'فرۆشگای ئۆنلاینی خۆت دروست بکە', added:'خرایە سەبەتە', noResults:'هیچ کاڵایەک نەدۆزرایەوە', perPage:'پەڕە', sortNew:'نوێترین', sortLow:'نرخ: کەم بۆ زۆر', sortHigh:'نرخ: زۆر بۆ کەم', sortName:'ناو ئ–ی', sortOff:'داشکاندن یەکەم', buy:'کڕینی کاڵاکان', menu:'زانیاری فرۆشگا', languages:'زمان', close:'داخستن', left:'{n} ماوە', },
+        again:'شتێکی تر داوا بکە', call:'پەیوەندی', powered:'فرۆشگای ئۆنلاین', privacy:'تایبەتمەندی', items:'کاڵا', free:'بەخۆڕایی', offers:'🔥 داشکاندن', until:'داشکاندن تا', openNow:'ئێستا کراوەیە', closedNow:'داخراوە', whatsapp:'واتسئاپ', prev:'پێشوو', next:'دواتر', showing:'{a}–{b} لە {n} کاڵا', visit:'سەردانمان بکەن', shopAddr:'ناونیشان', hours:'کاتی کارکردن', map:'لە نەخشە بیکەرەوە', about:'دەربارەی ئێمە', contact:'پەیوەندی', madeWith:'ئەم فرۆشگا ئۆنلاینە دروستکراوە بە', createOwn:'فرۆشگای ئۆنلاینی خۆت دروست بکە', added:'خرایە سەبەتە', noResults:'هیچ کاڵایەک نەدۆزرایەوە', perPage:'پەڕە', sortNew:'نوێترین', sortLow:'نرخ: کەم بۆ زۆر', sortHigh:'نرخ: زۆر بۆ کەم', sortName:'ناو ئ–ی', sortOff:'داشکاندن یەکەم', buy:'کڕینی کاڵاکان', menu:'زانیاری فرۆشگا', languages:'زمان', close:'داخستن', left:'{n} ماوە', single:'دانە', packet:'پاکەت', },
 };
 
 
@@ -374,6 +379,20 @@ const PER_PAGE = 20;
 const $ = (id) => document.getElementById(id);
 const slug = (new URLSearchParams(location.search).get('s') || '').trim().toLowerCase();
 let store = null, items = [], photos = {}, cart = {}, cat = '', lang = 'ckb', sending = false, page = 1;
+// Packets: the cart key of a packet line is "<item>:p"; packMode[item] = the card shows packets.
+let packMode = {};
+const hasPacks = (i) => i && i.ps > 1 && i.pp > 0;
+const baseKey = (key) => String(key).split(':')[0];
+const isPackKey = (key) => String(key).endsWith(':p');
+const itemOf = (key) => items.find(x => String(x.k) === baseKey(key));
+const keyFor = (i) => String(i.k) + (hasPacks(i) && packMode[String(i.k)] ? ':p' : '');
+const priceOf = (i, pack) => pack ? i.pp : i.p;
+// How many more fit in stock (single items + packets together), when the shop shows stock.
+function capFor(i, pack) {
+  if (!(i.q > 0)) return 99;
+  const k = String(i.k), singles = cart[k] || 0, packs = cart[k + ':p'] || 0;
+  return pack ? Math.max(0, Math.floor((i.q - singles) / i.ps)) : Math.max(0, Math.floor(i.q - packs * (i.ps || 0)));
+}
 const loadedPacks = new Set(), loadingPacks = new Set();
 // Photos are loaded in small packs only when the customer scrolls near them.
 const io = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
@@ -495,7 +514,7 @@ async function load() {
   items = (store.items || []).filter(i => i && i.n);
   applyOffers();
   cart = store_get(`cart_${slug}`, {});
-  for (const k in cart) if (!items.find(i => String(i.k) === k)) delete cart[k];
+  for (const k in cart) { const it = itemOf(k); if (!it || (isPackKey(k) && !hasPacks(it))) delete cart[k]; }
   $('state').classList.add('hidden');
   $('hero').classList.remove('hidden');
   $('listhead').classList.remove('hidden');
@@ -642,14 +661,32 @@ function filtered() {
 }
 
 function actionHtml(i) {
-  const k = String(i.k), qty = cart[k] || 0;
+  const k = String(i.k), key = keyFor(i), pack = isPackKey(key), qty = cart[key] || 0;
   if (!i.s) return `<span class="outlbl">${t('out')}</span>`;
-  return `<div class="stepper"><button class="minus" data-a="-" data-k="${k}" ${qty ? '' : 'disabled'} aria-label="-">−</button>` +
-    `<span>${qty}</span><button class="plus" data-a="+" data-k="${k}" ${store.open && !(i.q > 0 && qty >= Math.max(1, Math.floor(i.q))) ? '' : 'disabled'} aria-label="+">+</button></div>`;
+  const seg = hasPacks(i)
+    ? `<div class="seg"><button data-m="s" data-k="${k}" class="${pack ? '' : 'on'}">${t('single')}</button>` +
+      `<button data-m="p" data-k="${k}" class="${pack ? 'on' : ''}">${t('packet')} <bdi dir="ltr">×${qtyText(i.ps)}</bdi></button></div>`
+    : '';
+  return seg + `<div class="stepper"><button class="minus" data-a="-" data-k="${key}" ${qty ? '' : 'disabled'} aria-label="-">−</button>` +
+    `<span>${qty}</span><button class="plus" data-a="+" data-k="${key}" ${store.open && qty < capFor(i, pack) ? '' : 'disabled'} aria-label="+">+</button></div>`;
 }
 
 function priceHtml(i) {
+  if (hasPacks(i) && packMode[String(i.k)]) {
+    return `<div class="prices"><span class="price">${money(i.pp)}</span><span class="ppack">/ ${t('packet')} <bdi dir="ltr">×${qtyText(i.ps)}</bdi></span></div>`;
+  }
   return `<div class="prices">${i.d > 0 ? `<span class="oldp">${money(i.op)}</span>` : ''}<span class="price">${money(i.p)}</span></div>`;
+}
+
+// Redraw one card's buttons and price (no full redraw, no jumping).
+function refreshCard(k) {
+  const it = itemOf(k);
+  const slot = document.querySelector(`[data-slot="${k}"]`);
+  if (slot && it) { slot.innerHTML = actionHtml(it); wireActions(slot); }
+  const ps = document.querySelector(`[data-pslot="${k}"]`);
+  if (ps && it) ps.innerHTML = priceHtml(it);
+  const card = document.querySelector(`[data-card="${k}"]`);
+  if (card) card.classList.toggle('incart', !!(cart[k] || cart[k + ':p']));
 }
 
 // animate = cards fade in (new page / search / category / sort). Not when only a quantity changes.
@@ -669,7 +706,7 @@ function renderGrid(animate) {
     grid.innerHTML = `<div class="empty"><div>🔎</div>${t('noResults')}</div>`;
   } else {
     grid.innerHTML = list.map((i, n) => {
-      const k = String(i.k), ph = photos[k], qty = cart[k] || 0;
+      const k = String(i.k), ph = photos[k], qty = (cart[k] || 0) + (cart[k + ':p'] || 0);
       const hasPack = i.pk !== undefined && i.pk !== null;
       const img = ph ? `<img src="data:image/jpeg;base64,${ph}" alt="">` : `<span class="letter">${esc(i.n.trim().charAt(0).toUpperCase())}</span>`;
       const wait = !ph && hasPack ? ' wait' : '';
@@ -681,7 +718,7 @@ function renderGrid(animate) {
       return `<div class="card ${i.d > 0 ? 'sale' : ''} ${qty ? 'incart' : ''}" style="--i:${n}" data-card="${k}">
         <div class="ph${wait}" data-k="${k}"${hasPack ? ` data-pk="${i.pk}"` : ''}>${img}${off}${sold}</div>
         <div class="info"><div class="name">${esc(i.n)}</div>${tags ? `<div class="tags">${tags}</div>` : ''}
-        <div class="bottom"><div data-slot="${k}">${actionHtml(i)}</div>${priceHtml(i)}</div></div></div>`;
+        <div class="bottom"><div data-slot="${k}">${actionHtml(i)}</div><div data-pslot="${k}">${priceHtml(i)}</div></div></div></div>`;
     }).join('');
   }
   wireActions(grid);
@@ -691,6 +728,10 @@ function renderGrid(animate) {
 
 function wireActions(root) {
   root.querySelectorAll('[data-a]').forEach(b => b.onclick = () => change(b.dataset.k, b.dataset.a === '+' ? 1 : -1));
+  root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    packMode[b.dataset.k] = b.dataset.m === 'p';
+    refreshCard(b.dataset.k);
+  });
 }
 
 // Page buttons: ‹ 1 … 4 5 6 … 12 ›
@@ -734,37 +775,37 @@ function toast(text) {
 // "12" / "2.5" (stock can be in kg / meters).
 function qtyText(q) { return Number.isInteger(q) ? String(q) : String(Math.round(q * 100) / 100); }
 
-function change(k, d) {
-  const before = cart[k] || 0;
-  const it0 = items.find(x => String(x.k) === k);
-  // When the shop shows how many are left, the cart can't go above that.
-  const cap = it0 && it0.q > 0 ? Math.max(1, Math.floor(it0.q)) : 99;
-  const n = Math.max(0, Math.min(Math.min(99, cap), before + d));
-  if (n === 0) delete cart[k]; else cart[k] = n;
+function change(key, d) {
+  key = String(key);
+  const before = cart[key] || 0;
+  const it0 = itemOf(key);
+  // When the shop shows how many are left, the cart can't go above that (singles + packets).
+  const cap = it0 ? Math.min(99, before + Math.max(0, capFor(it0, isPackKey(key)) - before)) : 99;
+  const n = Math.max(0, Math.min(d > 0 ? cap : 99, before + d));
+  if (n === 0) delete cart[key]; else cart[key] = n;
   store_set(`cart_${slug}`, cart);
-  // Update only this item's button (no redraw, no jumping).
+  // Update only this item's buttons (no redraw, no jumping).
+  const k = baseKey(key);
+  if (it0 && isPackKey(key)) packMode[k] = true;
+  refreshCard(k);
   const slot = document.querySelector(`[data-slot="${k}"]`);
-  const it = items.find(x => String(x.k) === k);
-  if (slot && it) {
-    slot.innerHTML = actionHtml(it);
-    wireActions(slot);
-    const num = slot.querySelector('.stepper span');
-    if (num) num.classList.add('bump');
-    const card = document.querySelector(`[data-card="${k}"]`);
-    if (card) card.classList.toggle('incart', n > 0);
-  }
+  const num = slot && slot.querySelector('.stepper span');
+  if (num) num.classList.add('bump');
   if (before === 0 && n > 0) toast(`✓ ${t('added')}`);
   renderCartBar(true);
   if (!$('sheetBg').classList.contains('hidden')) openCart();
 }
 
 function cartLines() {
-  return Object.entries(cart).map(([k, q]) => {
-    const i = items.find(x => String(x.k) === k);
-    return i ? { i, q } : null;
+  return Object.entries(cart).map(([key, q]) => {
+    const i = itemOf(key), pack = isPackKey(key);
+    if (!i || (pack && !hasPacks(i))) return null;
+    return { i, q, key, pack, price: priceOf(i, pack) };
   }).filter(Boolean);
 }
-function subtotal() { return cartLines().reduce((s, l) => s + l.i.p * l.q, 0); }
+// "pepsi" or "pepsi · Packet ×20"
+function lineName(l) { return esc(l.i.n) + (l.pack ? ` · ${t('packet')} <bdi dir="ltr">×${qtyText(l.i.ps)}</bdi>` : ''); }
+function subtotal() { return cartLines().reduce((s, l) => s + l.price * l.q, 0); }
 
 function renderCartBar(bump) {
   const lines = cartLines();
@@ -814,9 +855,9 @@ function openCart() {
     return;
   }
   $('sheet').innerHTML = topBar(t('cart')) + lines.map(l => `
-    <div class="line"><div class="ln">${esc(l.i.n)}<div class="out">${money(l.i.p)}</div></div>
-    <div class="mini"><button data-a="-" data-k="${l.i.k}">−</button><b>${l.q}</b><button data-a="+" data-k="${l.i.k}">+</button></div>
-    <div class="lp">${money(l.i.p * l.q)}</div></div>`).join('') +
+    <div class="line"><div class="ln">${lineName(l)}<div class="out">${money(l.price)}</div></div>
+    <div class="mini"><button data-a="-" data-k="${l.key}">−</button><b>${l.q}</b><button data-a="+" data-k="${l.key}">+</button></div>
+    <div class="lp">${money(l.price * l.q)}</div></div>`).join('') +
     `<div class="row big" style="margin-top:8px"><span>${t('subtotal')}</span><span>${money(subtotal())}</span></div>
      <button class="btn" id="go" ${store.open ? '' : 'disabled'}>${t('checkout')}</button>
      <button class="btn light" id="b">${t('back')}</button>`;
@@ -872,7 +913,8 @@ function checkout() {
     const order = {
       storeSlug: slug, ownerUid: store.ownerUid, customerName: name, phone, city: cityName, fee: f,
       address, note, subtotal: sub, total: sub + f, status: 'new', createdAt: new Date(),
-      items: lines.map(l => ({ k: Number(l.i.k), n: l.i.n, p: l.i.p, q: l.q })),
+      // Packet lines: q = packets, p = packet price, ps = items in one packet.
+      items: lines.map(l => (l.pack ? { k: Number(l.i.k), n: l.i.n, p: l.price, q: l.q, ps: l.i.ps } : { k: Number(l.i.k), n: l.i.n, p: l.price, q: l.q })),
     };
     sending = true; $('send').disabled = true; $('send').textContent = t('sending');
     try {
@@ -885,7 +927,7 @@ function checkout() {
       cart = {}; store_set(`cart_${slug}`, cart);
       renderGrid(); renderCartBar();
       $('sheet').innerHTML = `<div class="done"><div class="big">✅</div><h2>${t('doneTitle')}</h2><p class="out" style="font-size:1rem">${t('doneText')}</p>
-        <div style="text-align:start;margin-top:14px">${lines.map(l => `<div class="row"><span>${l.q} × ${esc(l.i.n)}</span><span>${money(l.i.p * l.q)}</span></div>`).join('')}
+        <div style="text-align:start;margin-top:14px">${lines.map(l => `<div class="row"><span>${l.q} × ${lineName(l)}</span><span>${money(l.price * l.q)}</span></div>`).join('')}
         <div class="row"><span>${t('fee')}</span><span>${f > 0 ? money(f) : t('free')}</span></div>
         <div class="row big"><span>${t('total')}</span><span>${money(sub + f)}</span></div></div>
         <button class="btn" id="b">${t('again')}</button></div>`;

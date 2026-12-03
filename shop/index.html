@@ -117,9 +117,11 @@
   .ph { position:relative; aspect-ratio:1/1; border-radius:20px; display:grid; place-items:center; overflow:hidden; color:#9FB3AC; font-size:2.8rem; font-weight:800;
     background:linear-gradient(140deg,#F6FAF8,#E8F2EE); }
   .ph.wait::before { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%); background-size:200% 100%; animation:shimmer 1.3s infinite; }
-  .ph img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s var(--ease); animation:fade .4s ease both; }
+  .ph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s var(--ease); animation:fade .4s ease both; }
   .off { position:absolute; top:10px; inset-inline-start:10px; background:linear-gradient(135deg,var(--danger),var(--orange)); color:#fff; font-weight:800; font-size:.85rem; padding:4px 10px; border-radius:999px; box-shadow:0 6px 14px rgba(229,72,77,.4); direction:ltr; }
-  .soldout { position:absolute; inset:0; display:grid; place-items:center; background:rgba(255,255,255,.6); color:var(--ink); font-size:.95rem; font-weight:800; }
+  .soldout { position:absolute; inset:0; background:rgba(255,255,255,.45); }
+  /* "Out of stock" tag in the corner (the offer badge is in the other corner) */
+  .outtag { position:absolute; top:10px; inset-inline-end:10px; background:#1F2937; color:#fff; font-weight:800; font-size:.8rem; padding:5px 11px; border-radius:999px; box-shadow:0 6px 14px rgba(15,23,42,.35); white-space:nowrap; }
   .info { padding:12px 4px 2px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; flex:1; }
   .name { font-weight:800; font-size:1rem; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.7em; transition:color .3s; }
   .card.incart .name { color:var(--green2); }
@@ -672,7 +674,7 @@ function renderGrid(animate) {
       const img = ph ? `<img src="data:image/jpeg;base64,${ph}" alt="">` : `<span class="letter">${esc(i.n.trim().charAt(0).toUpperCase())}</span>`;
       const wait = !ph && hasPack ? ' wait' : '';
       const off = i.d > 0 ? `<span class="off">-${i.d}%</span>` : '';
-      const sold = !i.s ? `<span class="soldout">${t('out')}</span>` : '';
+      const sold = !i.s ? `<span class="soldout"></span><span class="outtag">${t('out')}</span>` : '';
       const tags = (i.c ? `<span class="tag">${esc(i.c)}</span>` : '') +
         (i.d > 0 && i.de ? `<span class="tag red">⏳ ${t('until')} <bdi dir="ltr">${esc(i.de)}</bdi></span>` : '') +
         (i.s && i.q > 0 ? `<span class="tag qty">📦 ${t('left').replace('{n}', `<bdi dir="ltr">${qtyText(i.q)}</bdi>`)}</span>` : '');

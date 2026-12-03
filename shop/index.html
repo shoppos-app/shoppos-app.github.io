@@ -82,8 +82,7 @@
   @keyframes sweep { 0%, 100% { left:-40%; } 50% { left:90%; } }
 
   /* ───── tools ───── */
-  .tools { position:sticky; top:0; z-index:6; margin:0 -16px; padding:12px 16px 4px; transition:background .3s, box-shadow .3s; }
-  .tools.stuck { background:rgba(244,247,246,.85); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 8px 20px rgba(15,23,42,.06); }
+  .tools { position:relative; z-index:6; margin:0 -16px; padding:12px 16px 4px; transition:background .3s, box-shadow .3s; }
   .search { background:#fff; border-radius:22px; display:flex; align-items:center; padding:4px 18px; gap:10px; border:2px solid var(--mint2); transition:border-color .2s, box-shadow .2s; }
   .search:focus-within { border-color:var(--green); box-shadow:0 10px 26px rgba(5,150,105,.15); }
   .search svg { flex:none; color:var(--green); }

@@ -127,10 +127,6 @@
   .card.incart .name { color:var(--green2); }
   .tags { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
   .tag { padding:4px 11px; border-radius:999px; font-size:.78rem; font-weight:700; background:var(--mint); color:var(--green2); border:1px solid var(--mint2); }
-  /* Single | Packet switch (when the shop sells packets online) */
-  .seg { display:flex; background:#EEF4F1; border-radius:999px; padding:3px; gap:3px; margin-bottom:8px; }
-  .seg button { flex:1; border-radius:999px; padding:6px 4px; font-size:.8rem; font-weight:800; color:var(--muted,#64748B); white-space:nowrap; transition:background .2s, color .2s; }
-  .seg button.on { background:#fff; color:var(--green2); box-shadow:0 2px 8px rgba(15,23,42,.1); }
   .ppack { font-size:.78rem; color:var(--muted,#64748B); font-weight:700; }
   .tag.qty { background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE; }
   .tag.red { background:#FFF1F1; color:var(--danger); border-color:#FECACA; }
@@ -379,13 +375,14 @@ const PER_PAGE = 20;
 const $ = (id) => document.getElementById(id);
 const slug = (new URLSearchParams(location.search).get('s') || '').trim().toLowerCase();
 let store = null, items = [], photos = {}, cart = {}, cat = '', lang = 'ckb', sending = false, page = 1;
-// Packets: the cart key of a packet line is "<item>:p"; packMode[item] = the card shows packets.
-let packMode = {};
+// Packets: a "Packet" chip in the filter row shows the items that have a packet, sold as
+// whole packets (packet price, + adds one packet). The cart key of a packet line is "<item>:p".
 const hasPacks = (i) => i && i.ps > 1 && i.pp > 0;
+const packView = () => cat === '__pack';
 const baseKey = (key) => String(key).split(':')[0];
 const isPackKey = (key) => String(key).endsWith(':p');
 const itemOf = (key) => items.find(x => String(x.k) === baseKey(key));
-const keyFor = (i) => String(i.k) + (hasPacks(i) && packMode[String(i.k)] ? ':p' : '');
+const keyFor = (i) => String(i.k) + (packView() && hasPacks(i) ? ':p' : '');
 const priceOf = (i, pack) => pack ? i.pp : i.p;
 // How many more fit in stock (single items + packets together), when the shop shows stock.
 function capFor(i, pack) {
@@ -636,9 +633,11 @@ function renderAbout() {
 function renderChips() {
   const cats = [...new Set(items.map(i => i.c).filter(Boolean))];
   const hasOffers = items.some(i => i.d > 0);
+  const anyPacks = items.some(hasPacks);
   if (!hasOffers && cat === '__off') cat = '';
-  $('chips').classList.toggle('hidden', cats.length === 0 && !hasOffers);
-  $('chips').innerHTML = [['', t('all')], ...(hasOffers ? [['__off', t('offers')]] : []), ...cats.map(c => [c, c])]
+  if (!anyPacks && cat === '__pack') cat = '';
+  $('chips').classList.toggle('hidden', cats.length === 0 && !hasOffers && !anyPacks);
+  $('chips').innerHTML = [['', t('all')], ...(hasOffers ? [['__off', t('offers')]] : []), ...(anyPacks ? [['__pack', `📦 ${t('packet')}`]] : []), ...cats.map(c => [c, c])]
     .map(([v, l]) => `<button class="chip ${v === '__off' ? 'offers' : ''} ${v === cat ? 'on' : ''}" data-c="${esc(v)}">${esc(l)}</button>`).join('');
   $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
     cat = b.dataset.c; page = 1;
@@ -648,7 +647,7 @@ function renderChips() {
 
 function filtered() {
   const q = $('q').value.trim().toLowerCase();
-  const list = items.filter(i => (!cat || (cat === '__off' ? i.d > 0 : i.c === cat)) && (!q || i.n.toLowerCase().includes(q)));
+  const list = items.filter(i => (!cat || (cat === '__off' ? i.d > 0 : cat === '__pack' ? hasPacks(i) : i.c === cat)) && (!q || i.n.toLowerCase().includes(q)));
   const inStock = (a, b) => (b.s ? 1 : 0) - (a.s ? 1 : 0);
   const by = {
     new: (a, b) => inStock(a, b) || Number(b.k) - Number(a.k),
@@ -661,18 +660,14 @@ function filtered() {
 }
 
 function actionHtml(i) {
-  const k = String(i.k), key = keyFor(i), pack = isPackKey(key), qty = cart[key] || 0;
-  if (!i.s) return `<span class="outlbl">${t('out')}</span>`;
-  const seg = hasPacks(i)
-    ? `<div class="seg"><button data-m="s" data-k="${k}" class="${pack ? '' : 'on'}">${t('single')}</button>` +
-      `<button data-m="p" data-k="${k}" class="${pack ? 'on' : ''}">${t('packet')} <bdi dir="ltr">×${qtyText(i.ps)}</bdi></button></div>`
-    : '';
-  return seg + `<div class="stepper"><button class="minus" data-a="-" data-k="${key}" ${qty ? '' : 'disabled'} aria-label="-">−</button>` +
+  const key = keyFor(i), pack = isPackKey(key), qty = cart[key] || 0;
+  if (!i.s || (pack && capFor(i, true) === 0 && !qty)) return `<span class="outlbl">${t('out')}</span>`;
+  return `<div class="stepper"><button class="minus" data-a="-" data-k="${key}" ${qty ? '' : 'disabled'} aria-label="-">−</button>` +
     `<span>${qty}</span><button class="plus" data-a="+" data-k="${key}" ${store.open && qty < capFor(i, pack) ? '' : 'disabled'} aria-label="+">+</button></div>`;
 }
 
 function priceHtml(i) {
-  if (hasPacks(i) && packMode[String(i.k)]) {
+  if (packView() && hasPacks(i)) {
     return `<div class="prices"><span class="price">${money(i.pp)}</span><span class="ppack">/ ${t('packet')} <bdi dir="ltr">×${qtyText(i.ps)}</bdi></span></div>`;
   }
   return `<div class="prices">${i.d > 0 ? `<span class="oldp">${money(i.op)}</span>` : ''}<span class="price">${money(i.p)}</span></div>`;
@@ -686,7 +681,7 @@ function refreshCard(k) {
   const ps = document.querySelector(`[data-pslot="${k}"]`);
   if (ps && it) ps.innerHTML = priceHtml(it);
   const card = document.querySelector(`[data-card="${k}"]`);
-  if (card) card.classList.toggle('incart', !!(cart[k] || cart[k + ':p']));
+  if (card && it) card.classList.toggle('incart', !!cart[keyFor(it)]);
 }
 
 // animate = cards fade in (new page / search / category / sort). Not when only a quantity changes.
@@ -706,7 +701,7 @@ function renderGrid(animate) {
     grid.innerHTML = `<div class="empty"><div>🔎</div>${t('noResults')}</div>`;
   } else {
     grid.innerHTML = list.map((i, n) => {
-      const k = String(i.k), ph = photos[k], qty = (cart[k] || 0) + (cart[k + ':p'] || 0);
+      const k = String(i.k), ph = photos[k], qty = cart[keyFor(i)] || 0;
       const hasPack = i.pk !== undefined && i.pk !== null;
       const img = ph ? `<img src="data:image/jpeg;base64,${ph}" alt="">` : `<span class="letter">${esc(i.n.trim().charAt(0).toUpperCase())}</span>`;
       const wait = !ph && hasPack ? ' wait' : '';
@@ -714,7 +709,8 @@ function renderGrid(animate) {
       const sold = !i.s ? `<span class="soldout"></span><span class="outtag">${t('out')}</span>` : '';
       const tags = (i.c ? `<span class="tag">${esc(i.c)}</span>` : '') +
         (i.d > 0 && i.de ? `<span class="tag red">⏳ ${t('until')} <bdi dir="ltr">${esc(i.de)}</bdi></span>` : '') +
-        (i.s && i.q > 0 ? `<span class="tag qty">📦 ${t('left').replace('{n}', `<bdi dir="ltr">${qtyText(i.q)}</bdi>`)}</span>` : '');
+        (i.s && i.q > 0 ? `<span class="tag qty">📦 ${t('left').replace('{n}', `<bdi dir="ltr">${packView() && hasPacks(i)
+          ? `${Math.floor(i.q / i.ps)}</bdi> ${t('packet')}<bdi>` : qtyText(i.q)}</bdi>`)}</span>` : '');
       return `<div class="card ${i.d > 0 ? 'sale' : ''} ${qty ? 'incart' : ''}" style="--i:${n}" data-card="${k}">
         <div class="ph${wait}" data-k="${k}"${hasPack ? ` data-pk="${i.pk}"` : ''}>${img}${off}${sold}</div>
         <div class="info"><div class="name">${esc(i.n)}</div>${tags ? `<div class="tags">${tags}</div>` : ''}
@@ -728,10 +724,6 @@ function renderGrid(animate) {
 
 function wireActions(root) {
   root.querySelectorAll('[data-a]').forEach(b => b.onclick = () => change(b.dataset.k, b.dataset.a === '+' ? 1 : -1));
-  root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
-    packMode[b.dataset.k] = b.dataset.m === 'p';
-    refreshCard(b.dataset.k);
-  });
 }
 
 // Page buttons: ‹ 1 … 4 5 6 … 12 ›
@@ -786,7 +778,6 @@ function change(key, d) {
   store_set(`cart_${slug}`, cart);
   // Update only this item's buttons (no redraw, no jumping).
   const k = baseKey(key);
-  if (it0 && isPackKey(key)) packMode[k] = true;
   refreshCard(k);
   const slot = document.querySelector(`[data-slot="${k}"]`);
   const num = slot && slot.querySelector('.stepper span');

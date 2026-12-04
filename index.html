@@ -64,11 +64,12 @@
     <div class="card"><h3 data-i="f5t">Reports</h3><p data-i="f5">Sales, profit and best sellers, exported to PDF, Word or Excel.</p></div>
     <div class="card"><h3 data-i="f6t">Safe backups</h3><p data-i="f6">Back up to your own Google Drive automatically, and print receipts on Bluetooth printers.</p></div>
     <div class="card"><h3 data-i="f7t">Your own online shop</h3><p data-i="f7">Share your shop link and QR code, and get orders from your customers directly.</p></div>
+    <div class="card"><h3 data-i="f8t">Phone, tablet and PC</h3><p data-i="f8">Use it on Android, iPhone, iPad and Windows PC. A PC with a barcode scanner and receipt printer works as a full cash register.</p></div>
   </div>
 
   <section class="get" id="download">
     <h2 data-i="getT">Get the app</h2>
-    <p data-i="get">Frosh POS is a phone app. Download it, set up your shop, and open your own online shop in minutes.</p>
+    <p data-i="get">Frosh POS works on phones, tablets and Windows PC. Download it, set up your shop, and open your own online shop in minutes.</p>
     <div class="stores">
       <a class="store" id="play" href="#" target="_blank" rel="noopener">
         <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="#059669"/></svg>
@@ -78,6 +79,11 @@
       <a class="store" id="apple" href="#" target="_blank" rel="noopener">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>
         <span><small data-i="appleS">Download on the</small><b>App Store</b></span>
+        <span class="soontag" data-i="soon">Coming soon</span>
+      </a>
+      <a class="store" id="windows" href="#" target="_blank" rel="noopener">
+        <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z" fill="#0078D4"/></svg>
+        <span><small data-i="winS">Download for</small><b>Windows PC</b></span>
         <span class="soontag" data-i="soon">Coming soon</span>
       </a>
     </div>
@@ -96,6 +102,7 @@
 // While a link is empty, its button shows "Coming soon".
 const PLAY_URL = '';
 const APP_STORE_URL = '';
+const WINDOWS_URL = '';
 
 const T = {
   en: {
@@ -109,8 +116,9 @@ const T = {
     f5t: 'Reports', f5: 'Sales, profit and best sellers, exported to PDF, Word or Excel.',
     f6t: 'Safe backups', f6: 'Back up to your own Google Drive automatically, and print receipts on Bluetooth printers.',
     f7t: 'Your own online shop', f7: 'Share your shop link and QR code, and get orders from your customers directly.',
-    getT: 'Get the app', get: 'Frosh POS is a phone app. Download it, set up your shop, and open your own online shop in minutes.',
-    playS: 'Get it on', appleS: 'Download on the', soon: 'Coming soon',
+    f8t: 'Phone, tablet and PC', f8: 'Use it on Android, iPhone, iPad and Windows PC. A PC with a barcode scanner and receipt printer works as a full cash register.',
+    getT: 'Get the app', get: 'Frosh POS works on phones, tablets and Windows PC. Download it, set up your shop, and open your own online shop in minutes.',
+    playS: 'Get it on', appleS: 'Download on the', winS: 'Download for', soon: 'Coming soon',
     cT: 'Contact', c1: 'Questions or support:', c2: '— or from inside the app (Settings → Help).', c3: 'Read our', privacy: 'Privacy Policy',
   },
   ar: {
@@ -124,8 +132,9 @@ const T = {
     f5t: 'التقارير', f5: 'المبيعات والأرباح والأكثر مبيعاً، مع التصدير إلى PDF وWord وExcel.',
     f6t: 'نسخ احتياطي آمن', f6: 'نسخ احتياطي تلقائي إلى Google Drive الخاص بك، وطباعة الفواتير على طابعات البلوتوث.',
     f7t: 'متجرك الإلكتروني', f7: 'شارك رابط متجرك ورمز QR، واستقبل الطلبات من زبائنك مباشرة.',
-    getT: 'حمّل التطبيق', get: 'Frosh POS تطبيق للهاتف. حمّله، جهّز محلك، وافتح متجرك الإلكتروني خلال دقائق.',
-    playS: 'احصل عليه من', appleS: 'حمّله من', soon: 'قريباً',
+    f8t: 'الهاتف والتابلت والحاسوب', f8: 'استخدمه على أندرويد وآيفون وآيباد وحاسوب ويندوز. الحاسوب مع قارئ باركود وطابعة فواتير يعمل ككاشير كامل.',
+    getT: 'حمّل التطبيق', get: 'Frosh POS يعمل على الهاتف والتابلت وحاسوب ويندوز. حمّله، جهّز محلك، وافتح متجرك الإلكتروني خلال دقائق.',
+    playS: 'احصل عليه من', appleS: 'حمّله من', winS: 'حمّله لـ', soon: 'قريباً',
     cT: 'تواصل معنا', c1: 'للأسئلة أو الدعم:', c2: '— أو من داخل التطبيق (الإعدادات ← المساعدة).', c3: 'اقرأ', privacy: 'سياسة الخصوصية',
   },
   ckb: {
@@ -139,8 +148,9 @@ const T = {
     f5t: 'ڕاپۆرتەکان', f5: 'فرۆش، قازانج و پڕفرۆشترینەکان، بە دەرهێنان بۆ PDF، Word یان Excel.',
     f6t: 'پاشەکەوتی پارێزراو', f6: 'بە شێوەی خۆکار لە Google Driveی خۆت پاشەکەوت بکە، و پسوڵە بە پرینتەری بلوتوس چاپ بکە.',
     f7t: 'فرۆشگای ئۆنلاینی خۆت', f7: 'لینک و QRی فرۆشگاکەت بڵاو بکەرەوە و ڕاستەوخۆ داواکاری لە کڕیارەکانت وەربگرە.',
-    getT: 'بەرنامەکە دابەزێنە', get: 'Frosh POS بەرنامەیەکی مۆبایلە. دایبەزێنە، دوکانەکەت ئامادە بکە و لە چەند خولەکێکدا فرۆشگای ئۆنلاینی خۆت بکەرەوە.',
-    playS: 'دایبەزێنە لە', appleS: 'دایبەزێنە لە', soon: 'بەم زووانە',
+    f8t: 'مۆبایل، تابلێت و کۆمپیوتەر', f8: 'لەسەر ئەندرۆید، ئایفۆن، ئایپاد و کۆمپیوتەری ویندۆز بەکاری بهێنە. کۆمپیوتەر لەگەڵ بارکۆد ڕیدەر و پرینتەری پسوڵە وەک کاشێرێکی تەواو کار دەکات.',
+    getT: 'بەرنامەکە دابەزێنە', get: 'Frosh POS لەسەر مۆبایل، تابلێت و کۆمپیوتەری ویندۆز کار دەکات. دایبەزێنە، دوکانەکەت ئامادە بکە و لە چەند خولەکێکدا فرۆشگای ئۆنلاینی خۆت بکەرەوە.',
+    playS: 'دایبەزێنە لە', appleS: 'دایبەزێنە لە', winS: 'دایبەزێنە بۆ', soon: 'بەم زووانە',
     cT: 'پەیوەندی', c1: 'بۆ پرسیار یان یارمەتی:', c2: '— یان لە ناو بەرنامەکەوە (ڕێکخستنەکان ← یارمەتی).', c3: 'بخوێنەرەوە:', privacy: 'سیاسەتی تایبەتمەندی',
   },
 };
@@ -166,6 +176,7 @@ function setStore(id, url) {
 }
 setStore('play', PLAY_URL);
 setStore('apple', APP_STORE_URL);
+setStore('windows', WINDOWS_URL);
 
 document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
 const q = new URLSearchParams(location.search).get('lang');

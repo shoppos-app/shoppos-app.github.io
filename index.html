@@ -1,902 +1,175 @@
 <!DOCTYPE html>
-<html lang="ckb" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Online shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frosh POS — Point of sale and stock for small shops</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%2310B981'/><stop offset='1' stop-color='%23047857'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='url(%23g)'/><g transform='translate(50 50) scale(0.8) translate(-50 -50.5)'><path d='M28 16 H72 V80 L66.5 85 L61 80 L55.5 85 L50 80 L44.5 85 L39 80 L33.5 85 L28 80 Z' fill='%23fff'/><rect x='37' y='30' width='26' height='6' rx='3' fill='%23059669'/><rect x='37' y='43' width='26' height='6' rx='3' fill='%23059669'/><rect x='37' y='60' width='16' height='6' rx='3' fill='%23F5B83D'/></g></svg>">
-<meta name="theme-color" content="#F4F7F6">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  @font-face { font-family:"Rudaw"; src:url("Rudaw-Regular.ttf") format("truetype"); font-display:swap; }
-  :root {
-    --ink:#0B1220; --green:#059669; --green2:#047857; --green3:#34D399; --mint:#ECFDF5; --mint2:#D1FAE5;
-    --muted:#64748B; --bg:#F4F7F6; --card:#FFFFFF; --border:#E3EBE8; --danger:#E5484D; --orange:#F97316;
-    --r:26px; --shadow:0 10px 28px rgba(15,23,42,.06); --shadow2:0 18px 40px rgba(5,150,105,.16);
-    --ease:cubic-bezier(.2,.8,.2,1);
-  }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html { scroll-behavior:smooth; }
-  html,body { margin:0; background:var(--bg); color:var(--ink); }
-  body { font-family:"Rudaw","Noto Sans Arabic","Inter",system-ui,sans-serif; line-height:1.55; padding-bottom:150px; -webkit-font-smoothing:antialiased; }
-  body[dir=ltr] { font-family:"Inter","Noto Sans Arabic",system-ui,sans-serif; }
-  button { font:inherit; cursor:pointer; border:0; background:none; color:inherit; }
-  input,select,textarea { font:inherit; }
-  a { color:inherit; }
-  .hidden { display:none !important; }
-  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
-
-  /* ───── top ───── */
-  .topbar { display:flex; align-items:center; gap:10px; padding:14px 0 6px; }
-  .menu-btn { margin-inline-start:auto; width:52px; height:52px; border-radius:18px; background:#fff; box-shadow:var(--shadow); display:grid; place-items:center; transition:transform .2s var(--ease); }
-  .menu-btn:active { transform:scale(.93); }
-  .langs { display:flex; gap:3px; padding:4px; border-radius:15px; background:#fff; box-shadow:var(--shadow); }
-  .langs button { color:var(--muted); padding:7px 11px; border-radius:11px; font-size:.82rem; font-weight:600; transition:all .25s var(--ease); }
-  .langs button.on { background:var(--green); color:#fff; font-weight:800; }
-
-  /* Shop card: logo on the right, info on the left, same row (all languages). */
-  .hero { margin-top:12px; border-radius:32px; padding:24px; position:relative; overflow:hidden; isolation:isolate; color:#fff;
-    background:
-      radial-gradient(520px 260px at 100% 0%, rgba(52,211,153,.45), transparent 60%),
-      radial-gradient(420px 240px at 0% 100%, rgba(245,184,61,.22), transparent 60%),
-      radial-gradient(300px 200px at 40% 40%, rgba(16,185,129,.18), transparent 70%),
-      linear-gradient(135deg,#022C22 0%,#064E3B 45%,#065F46 70%,#0B1220 100%);
-    box-shadow:0 22px 50px rgba(2,44,34,.35), inset 0 1px 0 rgba(255,255,255,.12);
-    display:flex; flex-direction:row; gap:20px; align-items:center; animation:rise .6s var(--ease) both; }
-  [dir=ltr] .hero { flex-direction:row-reverse; }
-  /* fine dot pattern */
-  .hero::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.12;
-    background-image:radial-gradient(#fff 1px, transparent 1.2px); background-size:18px 18px;
-    -webkit-mask-image:linear-gradient(120deg,#000 10%,transparent 70%); mask-image:linear-gradient(120deg,#000 10%,transparent 70%); }
-  /* soft light sweep */
-  .hero::after { content:""; position:absolute; z-index:-1; top:-60%; left:-30%; width:60%; height:220%; transform:rotate(18deg);
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent); animation:sweep 7s ease-in-out infinite; pointer-events:none; }
-  .ring { position:absolute; z-index:-1; border-radius:50%; border:1.5px solid rgba(255,255,255,.08); pointer-events:none; }
-  .ring.r1 { width:260px; height:260px; right:-80px; top:-90px; }
-  .ring.r2 { width:380px; height:380px; right:-140px; top:-150px; }
-  .logo { width:104px; height:104px; border-radius:30px; flex:none; display:grid; place-items:center; font-size:46px; font-weight:800;
-    background:linear-gradient(145deg,#FFFFFF,#E7F8F0); color:var(--green2);
-    box-shadow:0 0 0 6px rgba(255,255,255,.12), 0 0 0 12px rgba(52,211,153,.12), 0 18px 34px rgba(0,0,0,.35); animation:pop .7s var(--ease) both; }
-  .logo span { background:linear-gradient(135deg,var(--green),#065F46); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .hinfo { min-width:0; flex:1; }
-  .shopname { font-size:clamp(1.35rem,5vw,2.2rem); font-weight:800; margin:0; line-height:1.2; letter-spacing:-.01em;
-    background:linear-gradient(90deg,#FFFFFF,#A7F3D0); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .hline { display:flex; align-items:center; gap:7px; color:#D1FAE5; margin-top:7px; font-weight:600; font-size:.93rem; }
-  .hline span, .hline a { min-width:0; overflow-wrap:anywhere; }
-  .hline svg { color:var(--green3); flex:none; }
-  .hline a { text-decoration:none; color:#ECFDF5; }
-  .habout { color:rgba(236,253,245,.75); margin-top:7px; font-size:.9rem; }
-  .status { display:inline-flex; align-items:center; gap:7px; margin-top:12px; padding:6px 13px; border-radius:999px; font-size:.82rem; font-weight:800;
-    background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(8px); }
-  .status .dot { width:8px; height:8px; border-radius:50%; background:var(--green3); animation:pulse 2s infinite; }
-  .status.closed { background:rgba(229,72,77,.18); border-color:rgba(229,72,77,.4); }
-  .status.closed .dot { background:#FF8A8E; animation:none; }
-  @media (max-width:520px) {
-    .hero { padding:18px; gap:14px; border-radius:28px; }
-    .logo { width:78px; height:78px; border-radius:24px; font-size:34px; }
-    .hline { font-size:.84rem; margin-top:5px; }
-    .habout { font-size:.82rem; }
-  }
-  @keyframes sweep { 0%, 100% { left:-40%; } 50% { left:90%; } }
-
-  /* ───── tools ───── */
-  .tools { position:sticky; top:0; z-index:6; margin:0 -16px; padding:12px 16px 4px; transition:background .3s, box-shadow .3s; }
-  .tools.stuck { background:rgba(244,247,246,.85); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 8px 20px rgba(15,23,42,.06); }
-  .search { background:#fff; border-radius:22px; display:flex; align-items:center; padding:4px 18px; gap:10px; border:2px solid var(--mint2); transition:border-color .2s, box-shadow .2s; }
-  .search:focus-within { border-color:var(--green); box-shadow:0 10px 26px rgba(5,150,105,.15); }
-  .search svg { flex:none; color:var(--green); }
-  .search input { border:0; outline:0; flex:1; padding:14px 2px; font-size:1rem; background:transparent; min-width:0; }
-  .chips { display:flex; gap:10px; overflow-x:auto; padding:12px 8px 16px; margin:0 -8px; scrollbar-width:none; }
-  .chips::-webkit-scrollbar { display:none; }
-  .chip { background:#fff; border:1.5px solid var(--border); padding:10px 20px; border-radius:999px; white-space:nowrap; font-weight:700; transition:all .25s var(--ease); }
-  .chip:active { transform:scale(.95); }
-  .chip.on { background:linear-gradient(135deg,var(--green),var(--green2)); color:#fff; border-color:transparent; box-shadow:0 5px 12px rgba(5,150,105,.28); }
-  .chip.offers { border-color:#FECACA; color:var(--danger); background:#FFF5F5; }
-  .chip.offers.on { background:linear-gradient(135deg,var(--danger),var(--orange)); color:#fff; border-color:transparent; box-shadow:0 8px 18px rgba(229,72,77,.32); }
-
-  .notice { display:flex; gap:10px; align-items:center; background:#FFF7E8; border:1px solid #F5D18B; color:#7A4E00; padding:14px 16px; border-radius:18px; margin:12px 0; font-weight:700; }
-  .listhead { display:flex; align-items:center; gap:12px; margin:14px 0 14px; }
-  .countbadge { min-width:54px; height:54px; padding:0 10px; border-radius:999px; display:grid; place-items:center; color:#fff; font-weight:800; font-size:1.15rem;
-    background:linear-gradient(135deg,var(--green),var(--green2)); box-shadow:0 8px 18px rgba(5,150,105,.3); }
-  .countlbl { font-weight:800; font-size:1.05rem; }
-  .countsub { color:var(--muted); font-size:.8rem; font-weight:600; }
-  .sort { margin-inline-start:auto; position:relative; display:flex; align-items:center; gap:8px; background:#fff; border:2px solid var(--mint2); border-radius:18px; padding:0 14px; height:50px; }
-  .sort svg { color:var(--green); flex:none; }
-  .sort select { appearance:none; -webkit-appearance:none; border:0; outline:0; background:transparent; font-weight:700; padding:0 4px; color:var(--ink); max-width:170px; }
-
-  /* ───── cards ───── */
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; }
-  @media (max-width:520px) { .grid { grid-template-columns:repeat(2,1fr); gap:12px; } }
-  .card { background:var(--card); border-radius:var(--r); padding:12px; box-shadow:var(--shadow); display:flex; flex-direction:column; border:2px solid transparent;
-    transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; }
-  .grid.anim .card { animation:rise .55s var(--ease) both; animation-delay:calc(var(--i) * 35ms); }
-  .card.incart { border-color:#A7F3D0; box-shadow:var(--shadow2); }
-  @media (hover:hover) { .card:hover { transform:translateY(-4px); box-shadow:var(--shadow2); } .card:hover .ph img { transform:scale(1.05); } }
-  .ph { position:relative; aspect-ratio:1/1; border-radius:20px; display:grid; place-items:center; overflow:hidden; color:#9FB3AC; font-size:2.8rem; font-weight:800;
-    background:linear-gradient(140deg,#F6FAF8,#E8F2EE); }
-  .ph.wait::before { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%); background-size:200% 100%; animation:shimmer 1.3s infinite; }
-  .ph img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s var(--ease); animation:fade .4s ease both; }
-  .off { position:absolute; top:10px; inset-inline-start:10px; background:linear-gradient(135deg,var(--danger),var(--orange)); color:#fff; font-weight:800; font-size:.85rem; padding:4px 10px; border-radius:999px; box-shadow:0 6px 14px rgba(229,72,77,.4); direction:ltr; }
-  .soldout { position:absolute; inset:0; display:grid; place-items:center; background:rgba(255,255,255,.6); color:var(--ink); font-size:.95rem; font-weight:800; }
-  .info { padding:12px 4px 2px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; flex:1; }
-  .name { font-weight:800; font-size:1rem; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.7em; transition:color .3s; }
-  .card.incart .name { color:var(--green2); }
-  .tags { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
-  .tag { padding:4px 11px; border-radius:999px; font-size:.78rem; font-weight:700; background:var(--mint); color:var(--green2); border:1px solid var(--mint2); }
-  .tag.qty { background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE; }
-  .tag.red { background:#FFF1F1; color:var(--danger); border-color:#FECACA; }
-  .bottom { align-self:stretch; margin-top:auto; padding-top:10px; border-top:1.5px solid #EEF3F1; display:flex; flex-direction:column-reverse; align-items:center; gap:10px; }
-  .prices { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:2px 8px; line-height:1.25; }
-  .price { color:var(--green2); font-weight:800; font-size:1.18rem; white-space:nowrap; }
-  .card.sale .price { color:var(--danger); }
-  .oldp { color:var(--muted); text-decoration:line-through; font-size:.78rem; font-weight:600; }
-  .stepper { display:flex; align-items:center; gap:4px; background:linear-gradient(135deg,#F6FAF8,var(--mint)); border:1.5px solid var(--mint2); border-radius:999px; padding:3px; }
-  .stepper button { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:1.25rem; font-weight:800; transition:transform .15s var(--ease), opacity .2s; }
-  .stepper button:active { transform:scale(.88); }
-  .stepper .minus { background:#fff; color:var(--green2); box-shadow:0 2px 6px rgba(15,23,42,.08); }
-  .stepper .minus:disabled { opacity:.35; }
-  .stepper .plus { background:linear-gradient(135deg,var(--green),var(--green2)); color:#fff; box-shadow:0 6px 12px rgba(5,150,105,.35); }
-  .stepper .plus:disabled { background:#CBD5E1; box-shadow:none; }
-  .stepper span { min-width:22px; text-align:center; font-weight:800; }
-  .stepper span.bump { animation:bump .35s var(--ease); }
-  .bottom > div[data-slot] { display:flex; justify-content:center; width:100%; }
-  .outlbl { padding:6px 0; }
-  @media (max-width:520px) { .bottom > div[data-slot] .stepper { width:100%; justify-content:space-between; } }
-  .outlbl { color:var(--muted); font-weight:700; font-size:.85rem; }
-  .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:50px 10px; font-weight:600; }
-  .empty div { font-size:2.6rem; margin-bottom:6px; }
-
-  /* ───── pages ───── */
-  .pager { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; margin:28px 0 8px; }
-  .pager button { min-width:44px; height:44px; padding:0 12px; border-radius:14px; background:#fff; font-weight:800; box-shadow:0 4px 12px rgba(15,23,42,.06); transition:all .25s var(--ease); }
-  .pager button:active { transform:scale(.94); }
-  .pager button.on { background:linear-gradient(135deg,var(--green),var(--green2)); color:#fff; box-shadow:0 8px 18px rgba(5,150,105,.3); transform:translateY(-2px); }
-  .pager button:disabled { opacity:.4; }
-  .pager .gap { color:var(--muted); padding:0 2px; font-weight:800; }
-
-  /* ───── about + made with ───── */
-  .about { margin-top:34px; background:#fff; border-radius:28px; box-shadow:var(--shadow); padding:22px; display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
-  .about h3 { margin:0 0 4px; font-size:1.15rem; grid-column:1/-1; color:var(--green2); }
-  .ainfo { display:flex; gap:12px; align-items:flex-start; }
-  .aicon { width:46px; height:46px; border-radius:15px; flex:none; display:grid; place-items:center; font-size:1.2rem; background:var(--mint); }
-  .ainfo small { display:block; color:var(--muted); font-weight:600; font-size:.8rem; }
-  .ainfo b { font-weight:700; word-break:break-word; }
-  .btnmap { display:inline-flex; margin-top:8px; padding:8px 13px; border-radius:12px; background:var(--green); color:#fff !important; font-weight:800; font-size:.85rem; text-decoration:none; }
-  .made { margin:22px 0 4px; border-radius:26px; padding:18px 20px; color:#fff; display:flex; align-items:center; gap:14px; flex-wrap:wrap; text-decoration:none;
-    background:linear-gradient(135deg,#0B1220,#123B33); box-shadow:0 14px 30px rgba(11,18,32,.22); }
-  .made .mlogo { width:46px; height:46px; border-radius:15px; display:grid; place-items:center; font-size:1.4rem; background:linear-gradient(135deg,var(--green3),var(--green)); flex:none; }
-  .made small { display:block; color:#94A3B8; font-size:.8rem; }
-  .made b { font-size:1.1rem; }
-  .made .go { margin-inline-start:auto; background:#fff; color:var(--ink); padding:9px 14px; border-radius:12px; font-weight:800; font-size:.88rem; }
-  footer { text-align:center; color:var(--muted); font-size:.8rem; padding:16px 10px 6px; }
-  footer a { color:var(--muted); }
-
-  /* ───── bottom: cart + brand ───── */
-  .dock { position:fixed; inset-inline:0; bottom:0; z-index:10; background:rgba(255,255,255,.92); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-    border-top:1.5px solid var(--mint2); padding:10px 14px calc(6px + env(safe-area-inset-bottom)); }
-  .dock .in { max-width:760px; margin:0 auto; }
-  .cartrow { display:flex; align-items:center; gap:12px; animation:up .4s var(--ease) both; }
-  .buy { flex:1; display:flex; align-items:center; justify-content:center; gap:10px; height:58px; border-radius:20px; color:#fff; font-weight:800; font-size:1.08rem;
-    background:linear-gradient(135deg,var(--green),var(--green2)); box-shadow:0 10px 24px rgba(5,150,105,.35); transition:transform .15s var(--ease); }
-  .buy:active { transform:scale(.97); }
-  .bag { position:relative; width:58px; height:58px; border-radius:20px; display:grid; place-items:center; background:var(--mint); color:var(--green2); flex:none; }
-  .bag .badge { position:absolute; top:-6px; inset-inline-end:-6px; min-width:24px; height:24px; padding:0 6px; border-radius:999px; background:var(--danger); color:#fff; font-size:.8rem; font-weight:800; display:grid; place-items:center; box-shadow:0 0 0 3px #fff; }
-  .bag .badge.bump { animation:bump .45s var(--ease); }
-  .brand { text-align:center; font-size:.85rem; color:var(--muted); padding-top:6px; }
-  .brand a { color:var(--green2); font-weight:800; text-decoration:none; }
-  .toast { position:fixed; left:50%; top:calc(14px + env(safe-area-inset-top)); transform:translate(-50%,-220%); opacity:0; visibility:hidden; z-index:30; background:var(--ink); color:#fff; padding:10px 16px; border-radius:14px; font-weight:700; box-shadow:0 12px 26px rgba(11,18,32,.3); transition:transform .4s var(--ease), opacity .3s, visibility .3s; white-space:nowrap; }
-  .toast.show { transform:translate(-50%,0); opacity:1; visibility:visible; }
-
-  /* ───── side menu ───── */
-  .drawer-bg { position:fixed; inset:0; z-index:40; background:rgba(11,18,32,.35); backdrop-filter:blur(3px); opacity:0; visibility:hidden; transition:opacity .3s, visibility .3s; }
-  .drawer-bg.show { opacity:1; visibility:visible; }
-  .drawer { position:fixed; top:0; bottom:0; inset-inline-end:0; width:min(360px,88vw); z-index:41; background:#fff; padding:18px 18px calc(20px + env(safe-area-inset-bottom));
-    box-shadow:-20px 0 40px rgba(11,18,32,.18); overflow-y:auto; transform:translateX(105%); transition:transform .4s var(--ease); }
-  [dir=rtl] .drawer { transform:translateX(-105%); }
-  .drawer.show { transform:none !important; }
-  .drawer-head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-  .drawer-head b { font-size:1.15rem; flex:1; }
-  .xbtn { width:44px; height:44px; border-radius:14px; background:var(--bg); font-size:1.2rem; font-weight:800; }
-  .dsec { margin-top:18px; }
-  .dsec small { display:block; color:var(--muted); font-weight:700; margin-bottom:8px; }
-  .dlangs { display:flex; gap:8px; }
-  .dlangs button { flex:1; padding:11px; border-radius:14px; background:var(--bg); font-weight:700; }
-  .dlangs button.on { background:var(--green); color:#fff; }
-  .dlink { display:flex; align-items:center; gap:12px; padding:12px; border-radius:16px; background:var(--bg); text-decoration:none; font-weight:700; margin-bottom:8px; }
-  .dlink .aicon { width:40px; height:40px; border-radius:13px; background:#fff; }
-
-  /* Cart and checkout open as a normal full page (scrolls well on iPhone and Android,
-     also with the keyboard open). */
-  .sheet-bg { background:var(--bg); min-height:100vh; }
-  .sheet { background:#fff; width:100%; max-width:720px; margin:0 auto; min-height:100vh; padding:12px 18px calc(40px + env(safe-area-inset-bottom)); animation:fade .3s ease both; }
-  .sheet-top { position:sticky; top:0; background:rgba(255,255,255,.92); backdrop-filter:blur(12px); z-index:2; display:flex; align-items:center; gap:10px; padding:10px 0; margin-bottom:6px; border-bottom:1px solid var(--border); }
-  .sheet-top button { width:42px; height:42px; border-radius:14px; background:var(--bg); font-size:1.3rem; font-weight:800; color:var(--ink); }
-  .sheet-top b { font-size:1.05rem; }
-  body.page-open .page, body.page-open .dock { display:none !important; }
-  body.page-open { padding-bottom:0; }
-  .sheet h2 { margin:4px 0 12px; font-size:1.25rem; }
-  .line { display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); }
-  .line .ln { flex:1; font-weight:700; }
-  .line .lp { font-weight:800; white-space:nowrap; }
-  .mini { display:flex; align-items:center; gap:8px; }
-  .mini button { width:32px; height:32px; border-radius:10px; background:var(--bg); font-weight:800; font-size:1.1rem; }
-  .row { display:flex; justify-content:space-between; padding:6px 0; }
-  .row.big { font-size:1.15rem; font-weight:800; }
-  label { display:block; font-weight:700; margin:14px 0 6px; font-size:.95rem; }
-  .field { width:100%; border:1.5px solid var(--border); background:#F8FAFC; border-radius:14px; padding:13px 14px; outline:0; transition:border-color .2s, background .2s; }
-  .field:focus { border-color:var(--green); background:#fff; }
-  textarea.field { min-height:84px; resize:vertical; }
-  .btn { width:100%; background:linear-gradient(135deg,var(--green),var(--green2)); color:#fff; padding:15px; border-radius:16px; font-weight:800; font-size:1.05rem; margin-top:16px; box-shadow:0 10px 22px rgba(5,150,105,.28); }
-  .btn.light { background:var(--bg); color:var(--ink); box-shadow:none; }
-  .btn:disabled { opacity:.6; }
-  .err { color:var(--danger); font-weight:700; margin-top:10px; }
-  .cod { background:var(--mint); color:var(--green2); padding:12px 14px; border-radius:14px; font-weight:700; margin-top:14px; }
-  .out { color:var(--muted); font-size:.85rem; font-weight:600; }
-
-  .center { text-align:center; padding:60px 20px; color:var(--muted); }
-  .done { text-align:center; padding:16px 6px; }
-  .done .big { font-size:3.6rem; animation:pop .6s var(--ease) both; }
-  .spinner { width:38px; height:38px; border:4px solid #CBD5E1; border-top-color:var(--green); border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 12px; }
-
-  @keyframes spin { to { transform:rotate(360deg); } }
-  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-  @keyframes fade { from { opacity:0; } to { opacity:1; } }
-  @keyframes pop { 0% { opacity:0; transform:scale(.6); } 100% { opacity:1; transform:scale(1); } }
-  @keyframes up { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
-  @keyframes bump { 0% { transform:scale(1); } 40% { transform:scale(1.35); } 100% { transform:scale(1); } }
-  @keyframes shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
-  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(5,150,105,.6); } 70% { box-shadow:0 0 0 9px rgba(5,150,105,0); } 100% { box-shadow:0 0 0 0 rgba(5,150,105,0); } }
-  @media (prefers-reduced-motion:reduce) { *,*::before { animation:none !important; transition:none !important; } html { scroll-behavior:auto; } }
+  @font-face { font-family: Rudaw; src: url("shop/Rudaw-Regular.ttf") format("truetype"); font-display: swap; }
+  :root { --ink:#0B1220; --green:#059669; --muted:#64748B; --bg:#F3F5F9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  html[dir="rtl"] body { font-family: Rudaw, system-ui, Tahoma, Arial, sans-serif; line-height:1.8; }
+  header { background:linear-gradient(135deg,#0B1220,#1C2740); color:#fff; padding:20px 20px 64px; text-align:center; }
+  .topbar { max-width:960px; margin:0 auto 28px; display:flex; justify-content:flex-end; }
+  .langs { display:inline-flex; gap:4px; background:rgba(255,255,255,.08); padding:4px; border-radius:999px; }
+  .langs button { border:0; background:transparent; color:#CBD5E1; font:inherit; font-weight:700; font-size:.92rem; padding:7px 14px; border-radius:999px; cursor:pointer; min-height:36px; }
+  .langs button.on { background:#fff; color:var(--ink); }
+  .brandlogo { width:84px; height:84px; margin:0 auto 18px; border-radius:24px; display:grid; place-items:center; background:linear-gradient(135deg,#10B981,#047857); box-shadow:0 12px 28px rgba(5,150,105,.35); }
+  header h1 { margin:0 0 8px; font-size:2.4rem; line-height:1.25; }
+  header p { margin:0 auto; max-width:620px; color:#cbd5e1; font-size:1.1rem; }
+  .badge { display:inline-block; background:var(--green); color:#fff; padding:6px 14px; border-radius:999px; font-weight:700; margin-bottom:16px; }
+  main { max-width:960px; margin:-32px auto 40px; padding:0 20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .card { background:#fff; border-radius:20px; padding:22px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+  .card h3 { margin:0 0 6px; color:var(--green); }
+  .card p { margin:0; color:var(--muted); }
+  section { margin-top:28px; }
+  .get { background:linear-gradient(135deg,#0B1220,#123B33); color:#fff; border-radius:24px; padding:28px 24px; box-shadow:0 14px 30px rgba(11,18,32,.22); }
+  .get h2 { margin:0 0 6px; font-size:1.6rem; }
+  .get p { margin:0 0 18px; color:#CBD5E1; max-width:640px; }
+  .stores { display:flex; flex-wrap:wrap; gap:12px; }
+  .store { display:inline-flex; align-items:center; gap:12px; background:#fff; color:var(--ink); text-decoration:none; padding:12px 18px; border-radius:16px; min-width:230px; min-height:60px; }
+  .store svg { flex:none; }
+  .store small { display:block; color:var(--muted); font-size:.8rem; font-weight:600; }
+  .store b { display:block; font-size:1.05rem; }
+  .store.soon { opacity:.92; cursor:default; }
+  .store .soontag { margin-inline-start:auto; background:#FEF3C7; color:#92400E; font-size:.75rem; font-weight:800; padding:4px 9px; border-radius:999px; }
+  footer { text-align:center; color:var(--muted); padding:24px; font-size:.95rem; }
+  a { color:var(--green); }
+  @media (max-width:520px) { header h1 { font-size:1.9rem; } .store { width:100%; } }
 </style>
 </head>
-<body dir="rtl" class="nocart">
-
-<div class="page">
-  <div class="wrap">
-    <div class="topbar">
-      <div class="langs">
-        <button data-l="ckb">کوردی</button>
-        <button data-l="ar">عربي</button>
-        <button data-l="en">EN</button>
-      </div>
-      <button class="menu-btn" id="menuBtn" aria-label="menu">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
+<body>
+<header>
+  <div class="topbar">
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-l="ckb">کوردی</button>
+      <button type="button" data-l="ar">عربي</button>
+      <button type="button" data-l="en">English</button>
     </div>
-
-    <section class="hero hidden" id="hero">
-      <span class="ring r1"></span><span class="ring r2"></span>
-      <div class="logo" id="logo"><span>🛒</span></div>
-      <div class="hinfo">
-        <h1 class="shopname" id="shopName"></h1>
-        <div id="heroLines"></div>
-        <div class="status" id="status"><span class="dot"></span><span id="statusText"></span></div>
-      </div>
-    </section>
-
-    <div class="tools" id="tools">
-      <div class="search">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" autocomplete="off">
-      </div>
-      <div class="chips" id="chips"></div>
-    </div>
-
-    <div id="notice" class="notice hidden"></div>
-    <div id="state" class="center"><div class="spinner"></div><div id="stateText"></div></div>
-
-    <div class="listhead hidden" id="listhead">
-      <div class="countbadge" id="countBadge">0</div>
-      <div><div class="countlbl" id="countLbl"></div><div class="countsub" id="countSub"></div></div>
-      <label class="sort">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>
-        <select id="sort"></select>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-      </label>
-    </div>
-
-    <div class="grid" id="grid"></div>
-    <div class="pager hidden" id="pager"></div>
-
-    <section class="about hidden" id="about"></section>
-    <a class="made" id="made" href="../" target="_blank" rel="noopener">
-      <div class="mlogo"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) scale(0.9) translate(-50 -50.5)"><path d="M28 16 H72 V80 L66.5 85 L61 80 L55.5 85 L50 80 L44.5 85 L39 80 L33.5 85 L28 80 Z" fill="#fff"/><rect x="37" y="30" width="26" height="6" rx="3" fill="#059669"/><rect x="37" y="43" width="26" height="6" rx="3" fill="#059669"/><rect x="37" y="60" width="16" height="6" rx="3" fill="#F5B83D"/></g></svg></div>
-      <div><small id="madeWith"></small><b class="appName"></b></div>
-      <span class="go" id="createOwn"></span>
-    </a>
-    <footer><span id="powered"></span> · <a href="../privacy.html" id="privacyLink"></a></footer>
   </div>
-</div>
-
-
-<div class="dock">
-  <div class="in">
-    <div class="cartrow hidden" id="cartbar">
-      <button class="buy" id="openCart"></button>
-      <button class="bag" id="bagBtn" aria-label="cart">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-        <span class="badge" id="cartCount">0</span>
-      </button>
-    </div>
-    <div class="brand"><span id="brandText"></span> <a href="../" target="_blank" rel="noopener" class="appName"></a></div>
+  <div class="brandlogo"><svg width="56" height="56" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) scale(0.8) translate(-50 -50.5)"><path d="M28 16 H72 V80 L66.5 85 L61 80 L55.5 85 L50 80 L44.5 85 L39 80 L33.5 85 L28 80 Z" fill="#fff"/><rect x="37" y="30" width="26" height="6" rx="3" fill="#059669"/><rect x="37" y="43" width="26" height="6" rx="3" fill="#059669"/><rect x="37" y="60" width="16" height="6" rx="3" fill="#F5B83D"/></g></svg></div>
+  <div class="badge">Frosh POS</div>
+  <h1 data-i="h1">Sell faster. Know your stock.</h1>
+  <p data-i="lead">A simple point-of-sale and inventory app for small markets and shops — in English, Arabic and Kurdish (Sorani).</p>
+</header>
+<main>
+  <div class="grid">
+    <div class="card"><h3 data-i="f1t">Barcode selling</h3><p data-i="f1">Scan with the camera or a barcode scanner, see the price and sell in one tap.</p></div>
+    <div class="card"><h3 data-i="f2t">Stock &amp; expiry</h3><p data-i="f2">Buy price, sell price, quantity and expiry date for every item, with low-stock alerts.</p></div>
+    <div class="card"><h3 data-i="f3t">Customers &amp; debts</h3><p data-i="f3">Credit sales, installments and payments, plus suppliers and purchases.</p></div>
+    <div class="card"><h3 data-i="f4t">Cash box &amp; delivery</h3><p data-i="f4">Cash counting, shifts, delivery orders and status tracking.</p></div>
+    <div class="card"><h3 data-i="f5t">Reports</h3><p data-i="f5">Sales, profit and best sellers, exported to PDF, Word or Excel.</p></div>
+    <div class="card"><h3 data-i="f6t">Safe backups</h3><p data-i="f6">Back up to your own Google Drive automatically, and print receipts on Bluetooth printers.</p></div>
+    <div class="card"><h3 data-i="f7t">Your own online shop</h3><p data-i="f7">Share your shop link and QR code, and get orders from your customers directly.</p></div>
   </div>
-</div>
-<div class="toast" id="toast"></div>
 
-<div class="drawer-bg" id="drawerBg"></div>
-<aside class="drawer" id="drawer"></aside>
+  <section class="get" id="download">
+    <h2 data-i="getT">Get the app</h2>
+    <p data-i="get">Frosh POS is a phone app. Download it, set up your shop, and open your own online shop in minutes.</p>
+    <div class="stores">
+      <a class="store" id="play" href="#" target="_blank" rel="noopener">
+        <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z" fill="#059669"/></svg>
+        <span><small data-i="playS">Get it on</small><b>Google Play</b></span>
+        <span class="soontag" data-i="soon">Coming soon</span>
+      </a>
+      <a class="store" id="apple" href="#" target="_blank" rel="noopener">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>
+        <span><small data-i="appleS">Download on the</small><b>App Store</b></span>
+        <span class="soontag" data-i="soon">Coming soon</span>
+      </a>
+    </div>
+  </section>
 
-<div class="sheet-bg hidden" id="sheetBg">
-  <div class="sheet" id="sheet"></div>
-</div>
+  <section class="card">
+    <h3 data-i="cT">Contact</h3>
+    <p><span data-i="c1">Questions or support:</span> <a href="mailto:s.group.support60@gmail.com">s.group.support60@gmail.com</a> <span data-i="c2">— or from inside the app (Settings → Help).</span></p>
+    <p><span data-i="c3">Read our</span> <a href="privacy.html" data-i="privacy">Privacy Policy</a>.</p>
+  </section>
+</main>
+<footer>© 2026 Frosh POS · <a href="privacy.html" data-i="privacy">Privacy Policy</a></footer>
 
 <script>
-const API_KEY = 'AIzaSyADBCkhPUUJHeDNGp1WYi9zJjAXiJA9m14';
-const PROJECT = 'shop-pos-fc953';
-const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+// Store links: paste the real links here when the app is published.
+// While a link is empty, its button shows "Coming soon".
+const PLAY_URL = '';
+const APP_STORE_URL = '';
 
 const T = {
-  en: { loading:'Loading…', notFound:'This shop was not found. Check the link.', closed:'This shop is not taking orders right now.',
-        search:'Search items', all:'All', add:'Add', out:'Out of stock', viewCart:'View cart', cart:'Your cart', empty:'Your cart is empty',
-        subtotal:'Items', fee:'Delivery', total:'Total', checkout:'Checkout', name:'Your name', phone:'Phone number', city:'City',
-        chooseCity:'Choose your city', address:'Full address', addressHint:'Area, street, nearest landmark…', note:'Note (optional)',
-        cod:'💵 Pay cash on delivery', send:'Send order', sending:'Sending…', back:'Back', fill:'Please fill in your name, phone, city and address.',
-        badPhone:'Please enter a correct phone number.', failed:'Could not send the order. Check the internet and try again.',
-        refused:'The shop is not taking orders right now.', doneTitle:'Order received!', doneText:'Thank you. The shop will call you soon to confirm your order.',
-        again:'Order something else', call:'Call', powered:'Online shop', privacy:'Privacy', items:'items', free:'Free', offers:'🔥 Offers', until:'Offer until', openNow:'Open now', closedNow:'Closed', whatsapp:'WhatsApp', prev:'Previous', next:'Next', showing:'{a}–{b} of {n} items', visit:'Visit us', shopAddr:'Address', hours:'Working hours', map:'Open in Maps', about:'About us', contact:'Contact', madeWith:'This online shop was made with', createOwn:'Make your own online shop', added:'Added to cart', noResults:'No items found', perPage:'Page', sortNew:'Newest', sortLow:'Price: low to high', sortHigh:'Price: high to low', sortName:'Name A–Z', sortOff:'Offers first', buy:'Order items', menu:'Shop info', languages:'Language', close:'Close', left:'{n} left', },
-  ar: { loading:'جارٍ التحميل…', notFound:'لم يتم العثور على هذا المتجر. تحقق من الرابط.', closed:'هذا المتجر لا يستقبل الطلبات حالياً.',
-        search:'ابحث عن المواد', all:'الكل', add:'أضف', out:'غير متوفر', viewCart:'عرض السلة', cart:'سلتك', empty:'سلتك فارغة',
-        subtotal:'المواد', fee:'التوصيل', total:'المجموع', checkout:'إتمام الطلب', name:'اسمك', phone:'رقم الهاتف', city:'المدينة',
-        chooseCity:'اختر مدينتك', address:'العنوان الكامل', addressHint:'المنطقة، الشارع، أقرب نقطة دالة…', note:'ملاحظة (اختياري)',
-        cod:'💵 الدفع نقداً عند الاستلام', send:'أرسل الطلب', sending:'جارٍ الإرسال…', back:'رجوع', fill:'يرجى إدخال الاسم والهاتف والمدينة والعنوان.',
-        badPhone:'يرجى إدخال رقم هاتف صحيح.', failed:'تعذر إرسال الطلب. تحقق من الإنترنت وحاول مرة أخرى.',
-        refused:'المتجر لا يستقبل الطلبات حالياً.', doneTitle:'تم استلام طلبك!', doneText:'شكراً لك. سيتصل بك المتجر قريباً لتأكيد الطلب.',
-        again:'اطلب شيئاً آخر', call:'اتصال', powered:'متجر إلكتروني', privacy:'الخصوصية', items:'مواد', free:'مجاني', offers:'🔥 العروض', until:'العرض حتى', openNow:'مفتوح الآن', closedNow:'مغلق', whatsapp:'واتساب', prev:'السابق', next:'التالي', showing:'{a}–{b} من {n} مادة', visit:'زورونا', shopAddr:'العنوان', hours:'ساعات العمل', map:'افتح في الخرائط', about:'من نحن', contact:'تواصل معنا', madeWith:'تم إنشاء هذا المتجر الإلكتروني بواسطة', createOwn:'أنشئ متجرك الإلكتروني', added:'أُضيف إلى السلة', noResults:'لا توجد مواد', perPage:'صفحة', sortNew:'الأحدث', sortLow:'السعر: من الأقل', sortHigh:'السعر: من الأعلى', sortName:'الاسم أ–ي', sortOff:'العروض أولاً', buy:'اطلب المواد', menu:'معلومات المتجر', languages:'اللغة', close:'إغلاق', left:'متبقي {n}', },
-  ckb:{ loading:'چاوەڕێ بکە…', notFound:'ئەم فرۆشگایە نەدۆزرایەوە. لینکەکە بپشکنە.', closed:'ئەم فرۆشگایە ئێستا داواکاری وەرناگرێت.',
-        search:'گەڕان بۆ کاڵا', all:'هەموو', add:'زیادکردن', out:'نەماوە', viewCart:'بینینی سەبەتە', cart:'سەبەتەکەت', empty:'سەبەتەکەت بەتاڵە',
-        subtotal:'کاڵاکان', fee:'گەیاندن', total:'کۆی گشتی', checkout:'تەواوکردنی داواکاری', name:'ناوت', phone:'ژمارەی مۆبایل', city:'شار',
-        chooseCity:'شارەکەت هەڵبژێرە', address:'ناونیشانی تەواو', addressHint:'گەڕەک، شەقام، نزیکترین شوێنی ناسراو…', note:'تێبینی (ئارەزوومەندانە)',
-        cod:'💵 پارەدان بە نەقد لە کاتی گەیاندن', send:'ناردنی داواکاری', sending:'دەنێردرێت…', back:'گەڕانەوە', fill:'تکایە ناو، ژمارە، شار و ناونیشان بنووسە.',
-        badPhone:'تکایە ژمارەیەکی دروست بنووسە.', failed:'داواکارییەکە نەنێردرا. ئینتەرنێت بپشکنە و دووبارە هەوڵبدەرەوە.',
-        refused:'فرۆشگاکە ئێستا داواکاری وەرناگرێت.', doneTitle:'داواکارییەکەت گەیشت!', doneText:'سوپاس. فرۆشگاکە بەم زووانە پەیوەندیت پێوە دەکات بۆ دڵنیاکردنەوە.',
-        again:'شتێکی تر داوا بکە', call:'پەیوەندی', powered:'فرۆشگای ئۆنلاین', privacy:'تایبەتمەندی', items:'کاڵا', free:'بەخۆڕایی', offers:'🔥 داشکاندن', until:'داشکاندن تا', openNow:'ئێستا کراوەیە', closedNow:'داخراوە', whatsapp:'واتسئاپ', prev:'پێشوو', next:'دواتر', showing:'{a}–{b} لە {n} کاڵا', visit:'سەردانمان بکەن', shopAddr:'ناونیشان', hours:'کاتی کارکردن', map:'لە نەخشە بیکەرەوە', about:'دەربارەی ئێمە', contact:'پەیوەندی', madeWith:'ئەم فرۆشگا ئۆنلاینە دروستکراوە بە', createOwn:'فرۆشگای ئۆنلاینی خۆت دروست بکە', added:'خرایە سەبەتە', noResults:'هیچ کاڵایەک نەدۆزرایەوە', perPage:'پەڕە', sortNew:'نوێترین', sortLow:'نرخ: کەم بۆ زۆر', sortHigh:'نرخ: زۆر بۆ کەم', sortName:'ناو ئ–ی', sortOff:'داشکاندن یەکەم', buy:'کڕینی کاڵاکان', menu:'زانیاری فرۆشگا', languages:'زمان', close:'داخستن', left:'{n} ماوە', },
+  en: {
+    title: 'Frosh POS — Point of sale and stock for small shops',
+    h1: 'Sell faster. Know your stock.',
+    lead: 'A simple point-of-sale and inventory app for small markets and shops — in English, Arabic and Kurdish (Sorani).',
+    f1t: 'Barcode selling', f1: 'Scan with the camera or a barcode scanner, see the price and sell in one tap.',
+    f2t: 'Stock & expiry', f2: 'Buy price, sell price, quantity and expiry date for every item, with low-stock alerts.',
+    f3t: 'Customers & debts', f3: 'Credit sales, installments and payments, plus suppliers and purchases.',
+    f4t: 'Cash box & delivery', f4: 'Cash counting, shifts, delivery orders and status tracking.',
+    f5t: 'Reports', f5: 'Sales, profit and best sellers, exported to PDF, Word or Excel.',
+    f6t: 'Safe backups', f6: 'Back up to your own Google Drive automatically, and print receipts on Bluetooth printers.',
+    f7t: 'Your own online shop', f7: 'Share your shop link and QR code, and get orders from your customers directly.',
+    getT: 'Get the app', get: 'Frosh POS is a phone app. Download it, set up your shop, and open your own online shop in minutes.',
+    playS: 'Get it on', appleS: 'Download on the', soon: 'Coming soon',
+    cT: 'Contact', c1: 'Questions or support:', c2: '— or from inside the app (Settings → Help).', c3: 'Read our', privacy: 'Privacy Policy',
+  },
+  ar: {
+    title: 'Frosh POS — نقاط البيع والمخزون للمحلات الصغيرة',
+    h1: 'بِع أسرع. واعرف مخزونك.',
+    lead: 'تطبيق بسيط لنقاط البيع وإدارة المخزون للماركتات والمحلات الصغيرة — بالإنكليزية والعربية والكردية (السورانية).',
+    f1t: 'البيع بالباركود', f1: 'امسح بالكاميرا أو بقارئ الباركود، شاهد السعر وبِع بلمسة واحدة.',
+    f2t: 'المخزون وتاريخ الانتهاء', f2: 'سعر الشراء وسعر البيع والكمية وتاريخ الانتهاء لكل مادة، مع تنبيه عند نقص المخزون.',
+    f3t: 'الزبائن والديون', f3: 'البيع بالدَّين والأقساط والتسديدات، بالإضافة إلى الموردين والمشتريات.',
+    f4t: 'الصندوق والتوصيل', f4: 'عدّ النقد والورديات وطلبات التوصيل ومتابعة حالتها.',
+    f5t: 'التقارير', f5: 'المبيعات والأرباح والأكثر مبيعاً، مع التصدير إلى PDF وWord وExcel.',
+    f6t: 'نسخ احتياطي آمن', f6: 'نسخ احتياطي تلقائي إلى Google Drive الخاص بك، وطباعة الفواتير على طابعات البلوتوث.',
+    f7t: 'متجرك الإلكتروني', f7: 'شارك رابط متجرك ورمز QR، واستقبل الطلبات من زبائنك مباشرة.',
+    getT: 'حمّل التطبيق', get: 'Frosh POS تطبيق للهاتف. حمّله، جهّز محلك، وافتح متجرك الإلكتروني خلال دقائق.',
+    playS: 'احصل عليه من', appleS: 'حمّله من', soon: 'قريباً',
+    cT: 'تواصل معنا', c1: 'للأسئلة أو الدعم:', c2: '— أو من داخل التطبيق (الإعدادات ← المساعدة).', c3: 'اقرأ', privacy: 'سياسة الخصوصية',
+  },
+  ckb: {
+    title: 'Frosh POS — فرۆشتن و کۆگا بۆ دوکانە بچووکەکان',
+    h1: 'خێراتر بفرۆشە. کاڵاکانت بزانە.',
+    lead: 'بەرنامەیەکی سادەی فرۆشتن و کۆگا بۆ مارکێت و دوکانە بچووکەکان — بە ئینگلیزی، عەرەبی و کوردی (سۆرانی).',
+    f1t: 'فرۆشتن بە بارکۆد', f1: 'بە کامێرا یان بارکۆد ڕیدەر سکان بکە، نرخەکە ببینە و بە یەک دەستلێدان بیفرۆشە.',
+    f2t: 'کۆگا و بەسەرچوون', f2: 'نرخی کڕین، نرخی فرۆشتن، بڕ و بەرواری بەسەرچوون بۆ هەموو کاڵایەک، لەگەڵ ئاگادارکردنەوە کاتێک کاڵا کەم دەبێتەوە.',
+    f3t: 'کڕیار و قەرز', f3: 'فرۆشتنی قەرز، قیست و پارەدان، لەگەڵ دابینکەران و کڕینەکان.',
+    f4t: 'سندوق و گەیاندن', f4: 'ژماردنی پارە، شەفتەکان، داواکاریی گەیاندن و بەدواداچوونی دۆخەکەیان.',
+    f5t: 'ڕاپۆرتەکان', f5: 'فرۆش، قازانج و پڕفرۆشترینەکان، بە دەرهێنان بۆ PDF، Word یان Excel.',
+    f6t: 'پاشەکەوتی پارێزراو', f6: 'بە شێوەی خۆکار لە Google Driveی خۆت پاشەکەوت بکە، و پسوڵە بە پرینتەری بلوتوس چاپ بکە.',
+    f7t: 'فرۆشگای ئۆنلاینی خۆت', f7: 'لینک و QRی فرۆشگاکەت بڵاو بکەرەوە و ڕاستەوخۆ داواکاری لە کڕیارەکانت وەربگرە.',
+    getT: 'بەرنامەکە دابەزێنە', get: 'Frosh POS بەرنامەیەکی مۆبایلە. دایبەزێنە، دوکانەکەت ئامادە بکە و لە چەند خولەکێکدا فرۆشگای ئۆنلاینی خۆت بکەرەوە.',
+    playS: 'دایبەزێنە لە', appleS: 'دایبەزێنە لە', soon: 'بەم زووانە',
+    cT: 'پەیوەندی', c1: 'بۆ پرسیار یان یارمەتی:', c2: '— یان لە ناو بەرنامەکەوە (ڕێکخستنەکان ← یارمەتی).', c3: 'بخوێنەرەوە:', privacy: 'سیاسەتی تایبەتمەندی',
+  },
 };
 
-
-// Name of our app (shown at the bottom: "made with ..."). Change here when the final name is chosen.
-const APP_NAME = 'Frosh POS';
-const PER_PAGE = 20;
-
-const $ = (id) => document.getElementById(id);
-const slug = (new URLSearchParams(location.search).get('s') || '').trim().toLowerCase();
-let store = null, items = [], photos = {}, cart = {}, cat = '', lang = 'ckb', sending = false, page = 1;
-const loadedPacks = new Set(), loadingPacks = new Set();
-// Photos are loaded in small packs only when the customer scrolls near them.
-const io = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
-  entries.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadPack(Number(e.target.dataset.pk)); } });
-}, { rootMargin: '600px' }) : null;
-
-function store_get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-function store_set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-function t(k) { return (T[lang] || T.en)[k] || T.en[k] || k; }
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-// Firestore REST values
-function dec(v) {
-  if (!v || typeof v !== 'object') return null;
-  if ('stringValue' in v) return v.stringValue;
-  if ('integerValue' in v) return Number(v.integerValue);
-  if ('doubleValue' in v) return Number(v.doubleValue);
-  if ('booleanValue' in v) return v.booleanValue;
-  if ('timestampValue' in v) return new Date(v.timestampValue);
-  if ('nullValue' in v) return null;
-  if ('mapValue' in v) { const o = {}; const f = v.mapValue.fields || {}; for (const k in f) o[k] = dec(f[k]); return o; }
-  if ('arrayValue' in v) return (v.arrayValue.values || []).map(dec);
-  return null;
-}
-function enc(v, intKeys) {
-  if (v === null || v === undefined) return { nullValue: null };
-  if (v instanceof Date) return { timestampValue: v.toISOString() };
-  if (typeof v === 'boolean') return { booleanValue: v };
-  if (typeof v === 'number') return { doubleValue: v };
-  if (typeof v === 'string') return { stringValue: v };
-  if (Array.isArray(v)) return { arrayValue: { values: v.map(x => enc(x, intKeys)) } };
-  const fields = {};
-  for (const k in v) fields[k] = (intKeys && intKeys.includes(k) && typeof v[k] === 'number') ? { integerValue: String(Math.round(v[k])) } : enc(v[k], intKeys);
-  return { mapValue: { fields } };
-}
-function fieldsOf(doc) { const o = {}; const f = (doc && doc.fields) || {}; for (const k in f) o[k] = dec(f[k]); return o; }
-
-function money(n) {
-  const d = (store && store.decimals) || 0;
-  const s = new Intl.NumberFormat('en', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n || 0);
-  return `${s} ${(store && store.currency) || ''}`.trim();
-}
-
-
-const ICON = {
-  wa: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#25D366"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.2-.1-1-.4-2-1.2-.7-.6-1.2-1.4-1.3-1.7-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 2.2.9 2.6.7 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.5-.3z"/></svg>',
-  pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
-  phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
-  clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-};
-let sortBy = 'new';
+function getSaved() { try { const v = localStorage.getItem('shop_lang'); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function save(l) { try { localStorage.setItem('shop_lang', JSON.stringify(l)); } catch (e) {} }
 
 function setLang(l) {
-  lang = T[l] ? l : 'en';
-  const rtl = lang !== 'en';
+  const lang = T[l] ? l : 'en';
+  const d = T[lang];
   document.documentElement.lang = lang;
-  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
-  document.body.dir = rtl ? 'rtl' : 'ltr';
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+  document.title = d.title;
+  document.querySelectorAll('[data-i]').forEach(e => { const v = d[e.dataset.i]; if (v) e.textContent = v; });
   document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  $('q').placeholder = t('search');
-  $('stateText').textContent = t('loading');
-  $('powered').textContent = t('powered');
-  $('privacyLink').textContent = t('privacy');
-  $('madeWith').textContent = t('madeWith');
-  $('brandText').textContent = t('madeWith');
-  document.querySelectorAll('.appName').forEach(e => e.textContent = APP_NAME);
-  $('createOwn').textContent = t('createOwn');
-  $('sort').innerHTML = [['new', 'sortNew'], ['low', 'sortLow'], ['high', 'sortHigh'], ['name', 'sortName'], ['off', 'sortOff']]
-    .map(([v, k]) => `<option value="${v}" ${v === sortBy ? 'selected' : ''}>${t(k)}</option>`).join('');
-  store_set('shop_lang', lang);
-  render();
-  if ($('drawer').classList.contains('show')) renderDrawer();
-}
-document.querySelectorAll('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.l));
-$('q').oninput = () => { page = 1; renderGrid(true); };
-$('sort').onchange = () => { sortBy = $('sort').value; page = 1; renderGrid(true); };
-
-// Search bar gets a glass background when it sticks to the top.
-const tools = $('tools');
-if ('IntersectionObserver' in window) {
-  const sentinel = document.createElement('div');
-  tools.before(sentinel);
-  new IntersectionObserver(([e]) => tools.classList.toggle('stuck', !e.isIntersecting)).observe(sentinel);
+  save(lang);
 }
 
-// ───── side menu ─────
-function renderDrawer() {
-  const phone = (store && store.phone || '').replace(/[^\d+]/g, '');
-  const map = store ? mapLink() : '';
-  const link = (href, icon, title, sub) => `<a class="dlink" href="${esc(href)}" ${href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>
-      <span class="aicon">${icon}</span><span><div>${esc(title)}</div>${sub ? `<div class="out">${esc(sub)}</div>` : ''}</span></a>`;
-  $('drawer').innerHTML = `<div class="drawer-head"><b>${t('menu')}</b><button class="xbtn" id="xbtn" aria-label="${t('close')}">✕</button></div>
-    <div class="dsec"><small>${t('languages')}</small><div class="dlangs">
-      ${[['ckb', 'کوردی'], ['ar', 'عربي'], ['en', 'English']].map(([l, n]) => `<button data-dl="${l}" class="${l === lang ? 'on' : ''}">${n}</button>`).join('')}
-    </div></div>
-    ${store ? `<div class="dsec"><small>${t('contact')}</small>
-      ${phone ? link(`tel:${phone}`, '📞', t('call'), store.phone) : ''}
-      ${phone ? link(`https://wa.me/${waNumber(phone)}`, ICON.wa, t('whatsapp'), store.phone) : ''}
-      ${map ? link(map, '📍', t('map'), store.address || '') : ''}
-      ${store.hours ? `<div class="dlink"><span class="aicon">🕒</span><span><div>${t('hours')}</div><div class="out">${esc(store.hours)}</div></span></div>` : ''}
-    </div>` : ''}
-    ${store && store.about ? `<div class="dsec"><small>${t('about')}</small><div class="out" style="font-size:.95rem">${esc(store.about)}</div></div>` : ''}`;
-  $('xbtn').onclick = closeDrawer;
-  $('drawer').querySelectorAll('[data-dl]').forEach(b => b.onclick = () => setLang(b.dataset.dl));
+function setStore(id, url) {
+  const a = document.getElementById(id);
+  if (url) { a.href = url; a.querySelector('.soontag').remove(); }
+  else { a.removeAttribute('href'); a.removeAttribute('target'); a.classList.add('soon'); }
 }
-function openDrawer() { renderDrawer(); $('drawerBg').classList.add('show'); $('drawer').classList.add('show'); }
-function closeDrawer() { $('drawerBg').classList.remove('show'); $('drawer').classList.remove('show'); }
-$('menuBtn').onclick = openDrawer;
-$('drawerBg').onclick = closeDrawer;
+setStore('play', PLAY_URL);
+setStore('apple', APP_STORE_URL);
 
-async function load() {
-  if (!slug) return showState(t('notFound'));
-  try {
-    const res = await fetch(`${BASE}/stores/${encodeURIComponent(slug)}?key=${API_KEY}`);
-    if (res.status === 404 || res.status === 403) return showState(t('notFound'));
-    if (!res.ok) throw new Error(res.status);
-    store = fieldsOf(await res.json());
-  } catch (e) { return showState(t('failed')); }
-  items = (store.items || []).filter(i => i && i.n);
-  applyOffers();
-  cart = store_get(`cart_${slug}`, {});
-  for (const k in cart) if (!items.find(i => String(i.k) === k)) delete cart[k];
-  $('state').classList.add('hidden');
-  $('hero').classList.remove('hidden');
-  $('listhead').classList.remove('hidden');
-  document.title = store.shopName || 'Online shop';
-  setLang(store_get('shop_lang', null) || store.lang || 'ckb');
-  renderGrid(true);
-  loadPhotos();
-}
-
-async function loadPack(i) {
-  if (isNaN(i) || loadedPacks.has(i) || loadingPacks.has(i)) return;
-  loadingPacks.add(i);
-  try {
-    const res = await fetch(`${BASE}/stores/${encodeURIComponent(slug)}/photos/${i}?key=${API_KEY}`);
-    if (res.ok) { Object.assign(photos, fieldsOf(await res.json()).p || {}); loadedPacks.add(i); }
-  } catch (e) {} finally { loadingPacks.delete(i); }
-  fillPhotos();
-}
-
-// Put loaded photos into the cards without redrawing the page.
-function fillPhotos() {
-  document.querySelectorAll('.ph[data-k]').forEach(el => {
-    const ph = photos[el.dataset.k];
-    if (!ph || el.querySelector('img')) return;
-    el.classList.remove('wait');
-    const letter = el.querySelector('.letter');
-    if (letter) letter.remove();
-    const img = new Image();
-    img.alt = '';
-    img.src = `data:image/jpeg;base64,${ph}`;
-    el.prepend(img);
-  });
-}
-
-function observePhotos() {
-  document.querySelectorAll('.ph[data-pk]').forEach(el => {
-    if (photos[el.dataset.k]) return;
-    const pk = Number(el.dataset.pk);
-    if (loadedPacks.has(pk)) return;
-    if (io) io.observe(el); else loadPack(pk);
-  });
-}
-
-function loadPhotos() {
-  // Older shop data without pack numbers: load every pack.
-  if (!items.some(i => i.pk !== undefined && i.pk !== null)) {
-    for (let i = 0; i < (store.photoPacks || 0); i++) loadPack(i);
-  }
-}
-
-// Discount from the shop app: d = percent, de = last day (yyyy-mm-dd). Ended offers are ignored.
-function applyOffers() {
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const f = Math.pow(10, (store && store.decimals) || 0);
-  for (const i of items) {
-    if (i.d > 0 && i.d < 100 && (!i.de || i.de >= today)) {
-      i.op = i.p;
-      i.p = Math.round(i.p * (100 - i.d) / 100 * f) / f;
-    } else {
-      i.d = 0;
-    }
-  }
-}
-
-function showState(text) {
-  $('state').classList.remove('hidden');
-  $('state').innerHTML = `<div style="font-size:2.8rem">🏪</div><div>${esc(text)}</div>`;
-}
-
-// Phone for WhatsApp: 0750 123 4567 → 9647501234567 (Iraq).
-function waNumber(p) {
-  let d = String(p || '').replace(/[^\d]/g, '');
-  if (d.startsWith('00')) d = d.slice(2);
-  if (d.startsWith('0') && d.length === 11) d = '964' + d.slice(1);
-  return d;
-}
-
-function mapLink() {
-  if (store.map) return store.map;
-  if (store.address) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`;
-  return '';
-}
-
-function render() {
-  if (!store) return;
-  $('shopName').textContent = store.shopName || '';
-  $('logo').innerHTML = `<span>${esc((store.shopName || '🛒').trim().charAt(0).toUpperCase() || '🛒')}</span>`;
-  const phone = (store.phone || '').replace(/[^\d+]/g, '');
-  const map = mapLink();
-  $('heroLines').innerHTML =
-    (store.address ? `<div class="hline">${ICON.pin}${map ? `<a href="${esc(map)}" target="_blank" rel="noopener">${esc(store.address)}</a>` : esc(store.address)}</div>` : '') +
-    (phone ? `<div class="hline">${ICON.phone}<a href="tel:${esc(phone)}" dir="ltr">${esc(store.phone)}</a></div>` : '') +
-    (store.hours ? `<div class="hline">${ICON.clock}<span>${esc(store.hours)}</span></div>` : '') +
-    (store.about ? `<div class="habout">${esc(store.about)}</div>` : '');
-  $('status').classList.toggle('closed', !store.open);
-  $('statusText').textContent = store.open ? t('openNow') : t('closedNow');
-  $('notice').classList.toggle('hidden', !!store.open);
-  $('notice').innerHTML = `⏸️ <span>${esc(t('closed'))}</span>`;
-  renderChips();
-  renderGrid(false);
-  renderAbout();
-  renderCartBar();
-}
-
-function renderAbout() {
-  const phone = store.phone || '';
-  const map = mapLink();
-  const blocks = [];
-  if (store.address || map) blocks.push(`<div class="ainfo"><div class="aicon">📍</div><div><small>${t('shopAddr')}</small><b>${esc(store.address || '')}</b>
-    ${map ? `<br><a class="btnmap" href="${esc(map)}" target="_blank" rel="noopener">🗺️ ${t('map')}</a>` : ''}</div></div>`);
-  if (store.hours) blocks.push(`<div class="ainfo"><div class="aicon">🕒</div><div><small>${t('hours')}</small><b>${esc(store.hours)}</b></div></div>`);
-  if (phone) blocks.push(`<div class="ainfo"><div class="aicon">📞</div><div><small>${t('contact')}</small><b dir="ltr">${esc(phone)}</b></div></div>`);
-  if (store.about) blocks.push(`<div class="ainfo"><div class="aicon">💚</div><div><small>${t('about')}</small><b>${esc(store.about)}</b></div></div>`);
-  $('about').classList.toggle('hidden', blocks.length === 0);
-  $('about').innerHTML = `<h3>${t('visit')} · ${esc(store.shopName || '')}</h3>` + blocks.join('');
-}
-
-function renderChips() {
-  const cats = [...new Set(items.map(i => i.c).filter(Boolean))];
-  const hasOffers = items.some(i => i.d > 0);
-  if (!hasOffers && cat === '__off') cat = '';
-  $('chips').classList.toggle('hidden', cats.length === 0 && !hasOffers);
-  $('chips').innerHTML = [['', t('all')], ...(hasOffers ? [['__off', t('offers')]] : []), ...cats.map(c => [c, c])]
-    .map(([v, l]) => `<button class="chip ${v === '__off' ? 'offers' : ''} ${v === cat ? 'on' : ''}" data-c="${esc(v)}">${esc(l)}</button>`).join('');
-  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
-    cat = b.dataset.c; page = 1;
-    renderChips(); renderGrid(true); scrollToGrid();
-  });
-}
-
-function filtered() {
-  const q = $('q').value.trim().toLowerCase();
-  const list = items.filter(i => (!cat || (cat === '__off' ? i.d > 0 : i.c === cat)) && (!q || i.n.toLowerCase().includes(q)));
-  const inStock = (a, b) => (b.s ? 1 : 0) - (a.s ? 1 : 0);
-  const by = {
-    new: (a, b) => inStock(a, b) || Number(b.k) - Number(a.k),
-    low: (a, b) => inStock(a, b) || a.p - b.p,
-    high: (a, b) => inStock(a, b) || b.p - a.p,
-    name: (a, b) => inStock(a, b) || a.n.localeCompare(b.n),
-    off: (a, b) => inStock(a, b) || (b.d || 0) - (a.d || 0) || Number(b.k) - Number(a.k),
-  }[sortBy];
-  return by ? list.sort(by) : list;
-}
-
-function actionHtml(i) {
-  const k = String(i.k), qty = cart[k] || 0;
-  if (!i.s) return `<span class="outlbl">${t('out')}</span>`;
-  return `<div class="stepper"><button class="minus" data-a="-" data-k="${k}" ${qty ? '' : 'disabled'} aria-label="-">−</button>` +
-    `<span>${qty}</span><button class="plus" data-a="+" data-k="${k}" ${store.open && !(i.q > 0 && qty >= Math.max(1, Math.floor(i.q))) ? '' : 'disabled'} aria-label="+">+</button></div>`;
-}
-
-function priceHtml(i) {
-  return `<div class="prices">${i.d > 0 ? `<span class="oldp">${money(i.op)}</span>` : ''}<span class="price">${money(i.p)}</span></div>`;
-}
-
-// animate = cards fade in (new page / search / category / sort). Not when only a quantity changes.
-function renderGrid(animate) {
-  if (!store) return;
-  const shown = filtered();
-  const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
-  if (page > pages) page = pages;
-  const start = (page - 1) * PER_PAGE;
-  const list = shown.slice(start, start + PER_PAGE);
-  $('countBadge').textContent = shown.length;
-  $('countLbl').textContent = t('items');
-  $('countSub').textContent = shown.length ? t('showing').replace('{a}', start + 1).replace('{b}', start + list.length).replace('{n}', shown.length) : '';
-  const grid = $('grid');
-  grid.classList.toggle('anim', !!animate);
-  if (!list.length) {
-    grid.innerHTML = `<div class="empty"><div>🔎</div>${t('noResults')}</div>`;
-  } else {
-    grid.innerHTML = list.map((i, n) => {
-      const k = String(i.k), ph = photos[k], qty = cart[k] || 0;
-      const hasPack = i.pk !== undefined && i.pk !== null;
-      const img = ph ? `<img src="data:image/jpeg;base64,${ph}" alt="">` : `<span class="letter">${esc(i.n.trim().charAt(0).toUpperCase())}</span>`;
-      const wait = !ph && hasPack ? ' wait' : '';
-      const off = i.d > 0 ? `<span class="off">-${i.d}%</span>` : '';
-      const sold = !i.s ? `<span class="soldout">${t('out')}</span>` : '';
-      const tags = (i.c ? `<span class="tag">${esc(i.c)}</span>` : '') +
-        (i.d > 0 && i.de ? `<span class="tag red">⏳ ${t('until')} <bdi dir="ltr">${esc(i.de)}</bdi></span>` : '') +
-        (i.s && i.q > 0 ? `<span class="tag qty">📦 ${t('left').replace('{n}', `<bdi dir="ltr">${qtyText(i.q)}</bdi>`)}</span>` : '');
-      return `<div class="card ${i.d > 0 ? 'sale' : ''} ${qty ? 'incart' : ''}" style="--i:${n}" data-card="${k}">
-        <div class="ph${wait}" data-k="${k}"${hasPack ? ` data-pk="${i.pk}"` : ''}>${img}${off}${sold}</div>
-        <div class="info"><div class="name">${esc(i.n)}</div>${tags ? `<div class="tags">${tags}</div>` : ''}
-        <div class="bottom"><div data-slot="${k}">${actionHtml(i)}</div>${priceHtml(i)}</div></div></div>`;
-    }).join('');
-  }
-  wireActions(grid);
-  renderPager(pages);
-  observePhotos();
-}
-
-function wireActions(root) {
-  root.querySelectorAll('[data-a]').forEach(b => b.onclick = () => change(b.dataset.k, b.dataset.a === '+' ? 1 : -1));
-}
-
-// Page buttons: ‹ 1 … 4 5 6 … 12 ›
-function renderPager(pages) {
-  const el = $('pager');
-  el.classList.toggle('hidden', pages <= 1);
-  if (pages <= 1) { el.innerHTML = ''; return; }
-  const rtl = document.documentElement.dir === 'rtl';
-  const nums = [];
-  for (let p = 1; p <= pages; p++) {
-    if (p === 1 || p === pages || Math.abs(p - page) <= 1) nums.push(p);
-    else if (nums[nums.length - 1] !== '…') nums.push('…');
-  }
-  el.innerHTML =
-    `<button class="nav" data-p="${page - 1}" ${page === 1 ? 'disabled' : ''}>${rtl ? '→' : '←'} ${t('prev')}</button>` +
-    nums.map(p => p === '…' ? `<span class="gap">…</span>` : `<button data-p="${p}" class="${p === page ? 'on' : ''}">${p}</button>`).join('') +
-    `<button class="nav" data-p="${page + 1}" ${page === pages ? 'disabled' : ''}>${t('next')} ${rtl ? '←' : '→'}</button>`;
-  el.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => {
-    const p = Number(b.dataset.p);
-    if (p < 1 || p > pages || p === page) return;
-    page = p;
-    renderGrid(true);
-    scrollToGrid();
-  });
-}
-
-function scrollToGrid() {
-  const y = $('grid').getBoundingClientRect().top + window.scrollY - 140;
-  if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-}
-
-let toastTimer = null;
-function toast(text) {
-  const el = $('toast');
-  el.textContent = text;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
-}
-
-// "12" / "2.5" (stock can be in kg / meters).
-function qtyText(q) { return Number.isInteger(q) ? String(q) : String(Math.round(q * 100) / 100); }
-
-function change(k, d) {
-  const before = cart[k] || 0;
-  const it0 = items.find(x => String(x.k) === k);
-  // When the shop shows how many are left, the cart can't go above that.
-  const cap = it0 && it0.q > 0 ? Math.max(1, Math.floor(it0.q)) : 99;
-  const n = Math.max(0, Math.min(Math.min(99, cap), before + d));
-  if (n === 0) delete cart[k]; else cart[k] = n;
-  store_set(`cart_${slug}`, cart);
-  // Update only this item's button (no redraw, no jumping).
-  const slot = document.querySelector(`[data-slot="${k}"]`);
-  const it = items.find(x => String(x.k) === k);
-  if (slot && it) {
-    slot.innerHTML = actionHtml(it);
-    wireActions(slot);
-    const num = slot.querySelector('.stepper span');
-    if (num) num.classList.add('bump');
-    const card = document.querySelector(`[data-card="${k}"]`);
-    if (card) card.classList.toggle('incart', n > 0);
-  }
-  if (before === 0 && n > 0) toast(`✓ ${t('added')}`);
-  renderCartBar(true);
-  if (!$('sheetBg').classList.contains('hidden')) openCart();
-}
-
-function cartLines() {
-  return Object.entries(cart).map(([k, q]) => {
-    const i = items.find(x => String(x.k) === k);
-    return i ? { i, q } : null;
-  }).filter(Boolean);
-}
-function subtotal() { return cartLines().reduce((s, l) => s + l.i.p * l.q, 0); }
-
-function renderCartBar(bump) {
-  const lines = cartLines();
-  const count = lines.reduce((s, l) => s + l.q, 0);
-  $('cartbar').classList.toggle('hidden', count === 0);
-  document.body.classList.toggle('nocart', count === 0);
-  $('cartCount').textContent = count;
-  const arrow = document.documentElement.dir === 'rtl' ? '←' : '→';
-  $('openCart').innerHTML = `<span>${t('buy')}</span><span dir="ltr">${money(subtotal())}</span><span>${arrow}</span>`;
-  if (bump) {
-    const c = $('cartCount');
-    c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
-  }
-}
-$('openCart').onclick = () => openCart();
-$('bagBtn').onclick = () => openCart();
-
-let savedScroll = 0;
-function closeSheet() {
-  $('sheetBg').classList.add('hidden');
-  document.body.classList.remove('page-open');
-  renderCartBar();
-  window.scrollTo(0, savedScroll);
-}
-function showSheet() {
-  const bg = $('sheetBg');
-  const wasHidden = bg.classList.contains('hidden');
-  if (wasHidden) savedScroll = window.scrollY;
-  bg.classList.remove('hidden');
-  document.body.classList.add('page-open');
-  if (wasHidden) window.scrollTo(0, 0);
-}
-// Small top bar with a back arrow on the cart / checkout page.
-function topBar(title, back) {
-  const arrow = document.documentElement.dir === 'rtl' ? '→' : '←';
-  return `<div class="sheet-top"><button id="topBack" aria-label="back">${arrow}</button><b>${esc(store.shopName || '')} · ${title}</b></div>`;
-}
-function wireTop(back) { const b = $('topBack'); if (b) b.onclick = back; }
-
-function openCart() {
-  const lines = cartLines();
-  showSheet();
-  if (!lines.length) {
-    $('sheet').innerHTML = topBar(t('cart')) + `<div class="center">${t('empty')}</div><button class="btn light" id="b">${t('back')}</button>`;
-    $('b').onclick = closeSheet;
-    wireTop(closeSheet);
-    return;
-  }
-  $('sheet').innerHTML = topBar(t('cart')) + lines.map(l => `
-    <div class="line"><div class="ln">${esc(l.i.n)}<div class="out">${money(l.i.p)}</div></div>
-    <div class="mini"><button data-a="-" data-k="${l.i.k}">−</button><b>${l.q}</b><button data-a="+" data-k="${l.i.k}">+</button></div>
-    <div class="lp">${money(l.i.p * l.q)}</div></div>`).join('') +
-    `<div class="row big" style="margin-top:8px"><span>${t('subtotal')}</span><span>${money(subtotal())}</span></div>
-     <button class="btn" id="go" ${store.open ? '' : 'disabled'}>${t('checkout')}</button>
-     <button class="btn light" id="b">${t('back')}</button>`;
-  $('sheet').querySelectorAll('[data-a]').forEach(b => b.onclick = () => change(b.dataset.k, b.dataset.a === '+' ? 1 : -1));
-  $('go').onclick = checkout;
-  $('b').onclick = closeSheet;
-  wireTop(closeSheet);
-}
-
-function checkout() {
-  const saved = store_get('customer', {});
-  const cities = (store.cities || []).filter(c => c && c.n);
-  const cityField = cities.length
-    ? `<select class="field" id="city"><option value="">${t('chooseCity')}</option>${cities.map((c, i) =>
-        `<option value="${i}" ${saved.city === c.n ? 'selected' : ''}>${esc(c.n)} — ${c.f > 0 ? money(c.f) : t('free')}</option>`).join('')}</select>`
-    : `<input class="field" id="city" value="${esc(saved.city || '')}">`;
-  $('sheet').innerHTML = topBar(t('checkout')) + `
-    <label>${t('name')}</label><input class="field" id="cn" maxlength="80" value="${esc(saved.name || '')}" autocomplete="name">
-    <label>${t('phone')}</label><input class="field" id="cp" maxlength="20" inputmode="tel" dir="ltr" value="${esc(saved.phone || '')}" autocomplete="tel" placeholder="07xx xxx xxxx">
-    <label>${t('city')}</label>${cityField}
-    <label>${t('address')}</label><textarea class="field" id="ca" maxlength="300" placeholder="${t('addressHint')}">${esc(saved.address || '')}</textarea>
-    <label>${t('note')}</label><input class="field" id="cnote" maxlength="200">
-    <div class="cod">${t('cod')}</div>
-    <div style="margin-top:12px">
-      <div class="row"><span>${t('subtotal')}</span><span>${money(subtotal())}</span></div>
-      <div class="row"><span>${t('fee')}</span><span id="feeV"></span></div>
-      <div class="row big"><span>${t('total')}</span><span id="totV"></span></div>
-    </div>
-    <div class="err hidden" id="err"></div>
-    <button class="btn" id="send">${t('send')}</button>
-    <button class="btn light" id="b">${t('back')}</button>`;
-  window.scrollTo(0, 0);
-  wireTop(() => { if (!sending) openCart(); });
-  const fee = () => {
-    if (!cities.length) return 0;
-    const i = $('city').value;
-    return i === '' ? 0 : (cities[Number(i)].f || 0);
-  };
-  const upd = () => { $('feeV').textContent = fee() > 0 ? money(fee()) : t('free'); $('totV').textContent = money(subtotal() + fee()); };
-  if (cities.length) $('city').onchange = upd;
-  upd();
-  $('b').onclick = () => { if (!sending) openCart(); };
-  $('send').onclick = async () => {
-    const name = $('cn').value.trim(), phone = $('cp').value.trim(), address = $('ca').value.trim(), note = $('cnote').value.trim();
-    const cityName = cities.length ? ($('city').value === '' ? '' : cities[Number($('city').value)].n) : $('city').value.trim();
-    const err = (m) => { $('err').textContent = m; $('err').classList.remove('hidden'); };
-    if (!name || !phone || !cityName || !address) return err(t('fill'));
-    const digits = phone.replace(/[^\d]/g, '');
-    if (digits.length < 7 || digits.length > 15) return err(t('badPhone'));
-    store_set('customer', { name, phone, city: cityName, address });
-    const lines = cartLines();
-    const sub = subtotal(), f = fee();
-    const order = {
-      storeSlug: slug, ownerUid: store.ownerUid, customerName: name, phone, city: cityName, fee: f,
-      address, note, subtotal: sub, total: sub + f, status: 'new', createdAt: new Date(),
-      items: lines.map(l => ({ k: Number(l.i.k), n: l.i.n, p: l.i.p, q: l.q })),
-    };
-    sending = true; $('send').disabled = true; $('send').textContent = t('sending');
-    try {
-      const fields = enc(order, ['k', 'q']).mapValue.fields;
-      const res = await fetch(`${BASE}/orders?key=${API_KEY}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
-      });
-      if (res.status === 403) { sending = false; $('send').disabled = false; $('send').textContent = t('send'); return err(t('refused')); }
-      if (!res.ok) throw new Error(res.status);
-      cart = {}; store_set(`cart_${slug}`, cart);
-      renderGrid(); renderCartBar();
-      $('sheet').innerHTML = `<div class="done"><div class="big">✅</div><h2>${t('doneTitle')}</h2><p class="out" style="font-size:1rem">${t('doneText')}</p>
-        <div style="text-align:start;margin-top:14px">${lines.map(l => `<div class="row"><span>${l.q} × ${esc(l.i.n)}</span><span>${money(l.i.p * l.q)}</span></div>`).join('')}
-        <div class="row"><span>${t('fee')}</span><span>${f > 0 ? money(f) : t('free')}</span></div>
-        <div class="row big"><span>${t('total')}</span><span>${money(sub + f)}</span></div></div>
-        <button class="btn" id="b">${t('again')}</button></div>`;
-      window.scrollTo(0, 0);
-      $('b').onclick = closeSheet;
-    } catch (e) {
-      $('send').disabled = false; $('send').textContent = t('send'); err(t('failed'));
-    } finally { sending = false; }
-  };
-}
-
-setLang(store_get('shop_lang', null) || 'ckb');
-load();
+document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+const q = new URLSearchParams(location.search).get('lang');
+setLang(q || getSaved() || 'en');
 </script>
 </body>
 </html>

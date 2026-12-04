@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frosh POS — Point of sale and stock for small shops</title>
+<title>Frosh POS — Cashier and sales system for shops and markets</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%2310B981'/><stop offset='1' stop-color='%23047857'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='url(%23g)'/><g transform='translate(50 50) scale(0.8) translate(-50 -50.5)'><path d='M28 16 H72 V80 L66.5 85 L61 80 L55.5 85 L50 80 L44.5 85 L39 80 L33.5 85 L28 80 Z' fill='%23fff'/><rect x='37' y='30' width='26' height='6' rx='3' fill='%23059669'/><rect x='37' y='43' width='26' height='6' rx='3' fill='%23059669'/><rect x='37' y='60' width='16' height='6' rx='3' fill='%23F5B83D'/></g></svg>">
 <style>
   @font-face { font-family: Rudaw; src: url("shop/Rudaw-Regular.ttf") format("truetype"); font-display: swap; }
@@ -11,6 +11,7 @@
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
   html[dir="rtl"] body { font-family: Rudaw, system-ui, Tahoma, Arial, sans-serif; line-height:1.8; }
+  html[lang="ar"] body { font-family: "Geeza Pro", "SF Arabic", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif; }
   header { background:linear-gradient(135deg,#0B1220,#1C2740); color:#fff; padding:20px 20px 64px; text-align:center; }
   .topbar { max-width:960px; margin:0 auto 28px; display:flex; justify-content:flex-end; }
   .langs { display:inline-flex; gap:4px; background:rgba(255,255,255,.08); padding:4px; border-radius:999px; }
@@ -33,6 +34,7 @@
   .store { display:inline-flex; align-items:center; gap:12px; background:#fff; color:var(--ink); text-decoration:none; padding:12px 18px; border-radius:16px; min-width:230px; min-height:60px; }
   .store svg { flex:none; }
   .store small { display:block; color:var(--muted); font-size:.8rem; font-weight:600; }
+  .store small, .store b, .store .soontag { white-space:nowrap; }
   .store b { display:block; font-size:1.05rem; }
   .store.soon { opacity:.92; cursor:default; }
   .store .soontag { margin-inline-start:auto; background:#FEF3C7; color:#92400E; font-size:.75rem; font-weight:800; padding:4px 9px; border-radius:999px; }
@@ -53,7 +55,7 @@
   <div class="brandlogo"><svg width="56" height="56" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) scale(0.8) translate(-50 -50.5)"><path d="M28 16 H72 V80 L66.5 85 L61 80 L55.5 85 L50 80 L44.5 85 L39 80 L33.5 85 L28 80 Z" fill="#fff"/><rect x="37" y="30" width="26" height="6" rx="3" fill="#059669"/><rect x="37" y="43" width="26" height="6" rx="3" fill="#059669"/><rect x="37" y="60" width="16" height="6" rx="3" fill="#F5B83D"/></g></svg></div>
   <div class="badge">Frosh POS</div>
   <h1 data-i="h1">Sell faster. Know your stock.</h1>
-  <p data-i="lead">A simple point-of-sale and inventory app for small markets and shops — in English, Arabic and Kurdish (Sorani).</p>
+  <p data-i="lead">A cashier and sales system for shops and markets — in English, Arabic and Kurdish (Sorani).</p>
 </header>
 <main>
   <div class="grid">
@@ -106,9 +108,9 @@ const WINDOWS_URL = '';
 
 const T = {
   en: {
-    title: 'Frosh POS — Point of sale and stock for small shops',
+    title: 'Frosh POS — Cashier and sales system for shops and markets',
     h1: 'Sell faster. Know your stock.',
-    lead: 'A simple point-of-sale and inventory app for small markets and shops — in English, Arabic and Kurdish (Sorani).',
+    lead: 'A cashier and sales system for shops and markets — in English, Arabic and Kurdish (Sorani).',
     f1t: 'Barcode selling', f1: 'Scan with the camera or a barcode scanner, see the price and sell in one tap.',
     f2t: 'Stock & expiry', f2: 'Buy price, sell price, quantity and expiry date for every item, with low-stock alerts.',
     f3t: 'Customers & debts', f3: 'Credit sales, installments and payments, plus suppliers and purchases.',
@@ -122,25 +124,25 @@ const T = {
     cT: 'Contact', c1: 'Questions or support:', c2: '— or from inside the app (Settings → Help).', c3: 'Read our', privacy: 'Privacy Policy',
   },
   ar: {
-    title: 'Frosh POS — نقاط البيع والمخزون للمحلات الصغيرة',
-    h1: 'بِع أسرع. واعرف مخزونك.',
-    lead: 'تطبيق بسيط لنقاط البيع وإدارة المخزون للماركتات والمحلات الصغيرة — بالإنكليزية والعربية والكردية (السورانية).',
-    f1t: 'البيع بالباركود', f1: 'امسح بالكاميرا أو بقارئ الباركود، شاهد السعر وبِع بلمسة واحدة.',
-    f2t: 'المخزون وتاريخ الانتهاء', f2: 'سعر الشراء وسعر البيع والكمية وتاريخ الانتهاء لكل مادة، مع تنبيه عند نقص المخزون.',
-    f3t: 'الزبائن والديون', f3: 'البيع بالدَّين والأقساط والتسديدات، بالإضافة إلى الموردين والمشتريات.',
-    f4t: 'الصندوق والتوصيل', f4: 'عدّ النقد والورديات وطلبات التوصيل ومتابعة حالتها.',
-    f5t: 'التقارير', f5: 'المبيعات والأرباح والأكثر مبيعاً، مع التصدير إلى PDF وWord وExcel.',
-    f6t: 'نسخ احتياطي آمن', f6: 'نسخ احتياطي تلقائي إلى Google Drive الخاص بك، وطباعة الفواتير على طابعات البلوتوث.',
-    f7t: 'متجرك الإلكتروني', f7: 'شارك رابط متجرك ورمز QR، واستقبل الطلبات من زبائنك مباشرة.',
-    f8t: 'الهاتف والتابلت والحاسوب', f8: 'استخدمه على أندرويد وآيفون وآيباد وحاسوب ويندوز. الحاسوب مع قارئ باركود وطابعة فواتير يعمل ككاشير كامل.',
-    getT: 'حمّل التطبيق', get: 'Frosh POS يعمل على الهاتف والتابلت وحاسوب ويندوز. حمّله، جهّز محلك، وافتح متجرك الإلكتروني خلال دقائق.',
-    playS: 'احصل عليه من', appleS: 'حمّله من', winS: 'حمّله لـ', soon: 'قريباً',
-    cT: 'تواصل معنا', c1: 'للأسئلة أو الدعم:', c2: '— أو من داخل التطبيق (الإعدادات ← المساعدة).', c3: 'اقرأ', privacy: 'سياسة الخصوصية',
+    title: 'Frosh POS — نظام كاشير ومبيعات للمحلات والأسواق',
+    h1: 'بيع أسرع، ومعرفة دقيقة لمخزونك.',
+    lead: 'نظام كاشير ومبيعات للمحلات والأسواق — باللغات الإنجليزية والعربية والكردية (السورانية).',
+    f1t: 'البيع بالباركود', f1: 'امسح الباركود بالكاميرا أو بالقارئ، واعرض السعر وأتمم البيع بلمسة واحدة.',
+    f2t: 'المخزون وتاريخ الانتهاء', f2: 'سعر الشراء وسعر البيع والكمية وتاريخ الانتهاء لكل منتج، مع تنبيه عند انخفاض المخزون.',
+    f3t: 'الزبائن والديون', f3: 'البيع بالآجل والأقساط والتسديدات، إضافة إلى الموردين والمشتريات.',
+    f4t: 'الصندوق والتوصيل', f4: 'جرد النقد والورديات وطلبات التوصيل ومتابعة حالتها.',
+    f5t: 'التقارير', f5: 'المبيعات والأرباح والمنتجات الأكثر مبيعا، مع التصدير إلى PDF وWord وExcel.',
+    f6t: 'نسخ احتياطي آمن', f6: 'نسخ احتياطي تلقائي إلى حسابك في Google Drive، وطباعة الفواتير عبر طابعات البلوتوث.',
+    f7t: 'متجرك الإلكتروني', f7: 'شارك رابط متجرك ورمز QR، واستقبل طلبات زبائنك مباشرة.',
+    f8t: 'الهاتف والتابلت والحاسوب', f8: 'يعمل على أندرويد وآيفون وآيباد وحاسوب ويندوز. ومع قارئ باركود وطابعة فواتير يصبح الحاسوب كاشيرا متكاملا.',
+    getT: 'تحميل التطبيق', get: 'يعمل Frosh POS على الهاتف والتابلت وحاسوب ويندوز. حمّل التطبيق، وجهز محلك، وافتح متجرك الإلكتروني خلال دقائق.',
+    playS: 'حمّله من', appleS: 'حمّله من', winS: 'حمّله على', soon: 'قريبا',
+    cT: 'تواصل معنا', c1: 'للأسئلة أو الدعم:', c2: '— أو من داخل التطبيق (الإعدادات ← المساعدة).', c3: 'اطلع على', privacy: 'سياسة الخصوصية',
   },
   ckb: {
-    title: 'Frosh POS — فرۆشتن و کۆگا بۆ دوکانە بچووکەکان',
+    title: 'Frosh POS — سیستەمی کاشێر و فرۆشتن بۆ دوکان و مارکێتەکان',
     h1: 'خێراتر بفرۆشە. کاڵاکانت بزانە.',
-    lead: 'بەرنامەیەکی سادەی فرۆشتن و کۆگا بۆ مارکێت و دوکانە بچووکەکان — بە ئینگلیزی، عەرەبی و کوردی (سۆرانی).',
+    lead: 'سیستەمی کاشێر و فرۆشتن بۆ دوکان و مارکێتەکان — بە ئینگلیزی، عەرەبی و کوردی (سۆرانی).',
     f1t: 'فرۆشتن بە بارکۆد', f1: 'بە کامێرا یان بارکۆد ڕیدەر سکان بکە، نرخەکە ببینە و بە یەک دەستلێدان بیفرۆشە.',
     f2t: 'کۆگا و بەسەرچوون', f2: 'نرخی کڕین، نرخی فرۆشتن، بڕ و بەرواری بەسەرچوون بۆ هەموو کاڵایەک، لەگەڵ ئاگادارکردنەوە کاتێک کاڵا کەم دەبێتەوە.',
     f3t: 'کڕیار و قەرز', f3: 'فرۆشتنی قەرز، قیست و پارەدان، لەگەڵ دابینکەران و کڕینەکان.',

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frosh POS — Delete your account</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%2310B981'/><stop offset='1' stop-color='%23047857'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='url(%23g)'/><g transform='translate(50 50) scale(0.8) translate(-50 -50.5)'><path d='M28 16 H72 V80 L66.5 85 L61 80 L55.5 85 L50 80 L44.5 85 L39 80 L33.5 85 L28 80 Z' fill='%23fff'/><rect x='37' y='30' width='26' height='6' rx='3' fill='%23059669'/><rect x='37' y='43' width='26' height='6' rx='3' fill='%23059669'/><rect x='37' y='60' width='16' height='6' rx='3' fill='%23F5B83D'/></g></svg>">
+<style>
+  @font-face { font-family: Rudaw; src: url("shop/Rudaw-Regular.ttf") format("truetype"); font-display: swap; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#F3F5F9; color:#0B1220; line-height:1.7; }
+  html[dir="rtl"] body { font-family: Rudaw, system-ui, Tahoma, Arial, sans-serif; line-height:1.9; }
+  html[lang="ar"] body { font-family: "Geeza Pro", "SF Arabic", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif; }
+  .wrap { max-width:820px; margin:0 auto; padding:20px 20px 48px; }
+  .topbar { display:flex; justify-content:flex-end; margin-bottom:14px; }
+  .langs { display:inline-flex; gap:4px; background:#fff; padding:4px; border-radius:999px; box-shadow:0 4px 14px rgba(15,23,42,.06); }
+  .langs button { border:0; background:transparent; color:#475569; font:inherit; font-weight:700; font-size:.92rem; padding:7px 14px; border-radius:999px; cursor:pointer; min-height:36px; }
+  .langs button.on { background:#059669; color:#fff; }
+  .card { background:#fff; border-radius:20px; padding:28px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+  h1 { margin-top:0; } h2 { color:#059669; margin-top:28px; font-size:1.2rem; }
+  a { color:#059669; } .muted { color:#64748B; }
+  code { direction:ltr; unicode-bidi:embed; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-l="ckb">کوردی</button>
+    <button type="button" data-l="ar">عربي</button>
+    <button type="button" data-l="en">English</button>
+  </div>
+</div>
+<div class="card">
+<h1 data-k="h1">Delete your Frosh POS account</h1>
+<p data-k="intro">You can delete your account and its data at any time, in one of these two ways.</p>
+
+<h2 data-k="s1">1. From inside the app (fastest)</h2>
+<ol>
+  <li data-k="a1">Open Frosh POS and sign in as the shop owner.</li>
+  <li data-k="a2">Go to Settings.</li>
+  <li data-k="a3">Under your account, tap "Delete my account".</li>
+  <li data-k="a4">Confirm and enter your password. Your account is deleted right away and the app closes.</li>
+</ol>
+
+<h2 data-k="s2">2. By email</h2>
+<p data-k="p2">Send an email to <a href="mailto:s.group.support60@gmail.com?subject=Delete%20my%20Frosh%20POS%20account">s.group.support60@gmail.com</a> from the email address of your account, with the subject "Delete my account". We delete it within 7 days and reply to confirm.</p>
+
+<h2 data-k="s3">What is deleted</h2>
+<ul>
+  <li data-k="d1">Your online account (email and password).</li>
+  <li data-k="d2">Your online shop page, its photos and its orders.</li>
+  <li data-k="d3">Your shop's online data (subscription status, live reports for partner owners, connected devices).</li>
+  <li data-k="d4">When deleted from the app: all shop data saved on that device (items, sales, customers, debts, users).</li>
+</ul>
+
+<h2 data-k="s4">What is kept</h2>
+<p data-k="p4">Nothing is kept on our side after deletion. Backup files you saved yourself (for example in your own Google Drive or on your computer) are yours and are not touched; you can delete them yourself.</p>
+
+<p><a href="privacy.html" data-k="privacy">Privacy Policy</a> · <a href="index.html" data-k="back">← Back to home</a></p>
+<p class="muted" data-k="note" hidden></p>
+</div>
+</div>
+
+<script>
+// Only fixed text written by us goes into innerHTML below (links).
+const MAIL = '<a href="mailto:s.group.support60@gmail.com?subject=Delete%20my%20Frosh%20POS%20account">s.group.support60@gmail.com</a>';
+const T = {
+  ar: {
+    title: 'Frosh POS — حذف الحساب',
+    h1: 'حذف حسابك في Frosh POS',
+    intro: 'يمكنك حذف حسابك وبياناته في أي وقت بإحدى الطريقتين التاليتين.',
+    s1: '1. من داخل التطبيق (الأسرع)',
+    a1: 'افتح Frosh POS وسجّل الدخول بصفتك صاحب المحل.',
+    a2: 'اذهب إلى الإعدادات.',
+    a3: 'تحت حسابك، اضغط «حذف حسابي».',
+    a4: 'أكّد وأدخل كلمة المرور. يُحذف حسابك فورا ويُغلق التطبيق.',
+    s2: '2. عبر البريد الإلكتروني',
+    p2: 'أرسل رسالة إلى ' + MAIL + ' من البريد المسجّل به حسابك، بعنوان «حذف حسابي». نحذفه خلال 7 أيام ونرد عليك للتأكيد.',
+    s3: 'ما الذي يُحذف',
+    d1: 'حسابك الإلكتروني (البريد وكلمة المرور).',
+    d2: 'صفحة متجرك الإلكتروني وصورها وطلباتها.',
+    d3: 'بيانات محلك على الإنترنت (حالة الاشتراك، التقارير المباشرة للشركاء، الأجهزة المرتبطة).',
+    d4: 'عند الحذف من التطبيق: كل بيانات المحل المحفوظة على ذلك الجهاز (المواد، المبيعات، الزبائن، الديون، المستخدمين).',
+    s4: 'ما الذي يبقى',
+    p4: 'لا نحتفظ بأي شيء بعد الحذف. ملفات النسخ الاحتياطي التي حفظتها بنفسك (مثلا في Google Drive الخاص بك أو على حاسوبك) ملكك ولا تُمس، ويمكنك حذفها بنفسك.',
+    privacy: 'سياسة الخصوصية',
+    note: 'هذه ترجمة للتسهيل. عند وجود اختلاف، يُعتمد النص الإنجليزي.',
+    back: '→ العودة إلى الصفحة الرئيسية',
+  },
+  ckb: {
+    title: 'Frosh POS — سڕینەوەی هەژمار',
+    h1: 'سڕینەوەی هەژمارەکەت لە Frosh POS',
+    intro: 'لە هەر کاتێکدا دەتوانیت هەژمارەکەت و زانیارییەکانی بسڕیتەوە، بە یەکێک لەم دوو ڕێگایە.',
+    s1: '١. لە ناو بەرنامەکەوە (خێراترین)',
+    a1: 'Frosh POS بکەرەوە و وەک خاوەنی دوکان بچۆ ژوورەوە.',
+    a2: 'بچۆ بۆ ڕێکخستنەکان.',
+    a3: 'لە ژێر هەژمارەکەت، کلیک لە «سڕینەوەی هەژمارەکەم» بکە.',
+    a4: 'دڵنیای بکەرەوە و وشەی نهێنی بنووسە. هەژمارەکەت یەکسەر دەسڕێتەوە و بەرنامەکە دادەخرێت.',
+    s2: '٢. بە ئیمەیڵ',
+    p2: 'ئیمەیڵێک بنێرە بۆ ' + MAIL + ' لەو ئیمەیڵەی هەژمارەکەتی پێ دروستکراوە، بە ناونیشانی «سڕینەوەی هەژمارەکەم». لە ماوەی ٧ ڕۆژدا دەیسڕینەوە و وەڵامت دەدەینەوە.',
+    s3: 'چی دەسڕێتەوە',
+    d1: 'هەژماری ئۆنلاینەکەت (ئیمەیڵ و وشەی نهێنی).',
+    d2: 'پەڕەی فرۆشگای ئۆنلاینەکەت، وێنەکانی و داواکارییەکانی.',
+    d3: 'زانیارییە ئۆنلاینەکانی دوکانەکەت (دۆخی بەشداریکردن، ڕاپۆرتی ڕاستەوخۆ بۆ هاوبەشەکان، ئامێرە بەستراوەکان).',
+    d4: 'کاتێک لە بەرنامەکەوە دەیسڕیتەوە: هەموو زانیارییەکانی دوکان لەسەر ئەو ئامێرە (کاڵا، فرۆشتن، کڕیار، قەرز، بەکارهێنەر).',
+    s4: 'چی دەمێنێتەوە',
+    p4: 'دوای سڕینەوە هیچ شتێک لای ئێمە نامێنێتەوە. ئەو فایلانەی پاشەکەوتت کە خۆت هەڵتگرتوون (بۆ نموونە لە Google Driveی خۆت یان لەسەر کۆمپیوتەرەکەت) هی خۆتن و دەستیان لێنادرێت؛ دەتوانیت خۆت بیانسڕیتەوە.',
+    privacy: 'سیاسەتی تایبەتمەندی',
+    note: 'ئەمە وەرگێڕانێکە بۆ ئاسانکاری. ئەگەر جیاوازییەک هەبوو، دەقە ئینگلیزییەکە پشتی پێدەبەسترێت.',
+    back: '→ گەڕانەوە بۆ پەڕەی سەرەکی',
+  },
+};
+// Save the English text that is already on the page, to switch back to it.
+const EN = { title: document.title };
+document.querySelectorAll('[data-k]').forEach(e => { EN[e.dataset.k] = e.innerHTML; });
+
+function getSaved() { try { const v = localStorage.getItem('shop_lang'); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function save(l) { try { localStorage.setItem('shop_lang', JSON.stringify(l)); } catch (e) {} }
+
+function setLang(l) {
+  const lang = T[l] ? l : 'en';
+  const d = lang === 'en' ? EN : T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+  document.title = d.title;
+  document.querySelectorAll('[data-k]').forEach(e => {
+    const k = e.dataset.k;
+    if (k === 'note') { e.hidden = lang === 'en'; e.innerHTML = lang === 'en' ? '' : d.note; return; }
+    if (d[k] != null) e.innerHTML = d[k];
+  });
+  document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  save(lang);
+}
+
+document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+const q = new URLSearchParams(location.search).get('lang');
+setLang(q || getSaved() || 'en');
+</script>
+</body>
+</html>

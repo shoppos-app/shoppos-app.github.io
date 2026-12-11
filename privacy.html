@@ -39,7 +39,7 @@
 <p data-k="p1">Your shop data — items, prices, sales, customers, debts, suppliers, cash records and settings — is stored on your own device. We do not collect or see this data.</p>
 
 <h2 data-k="s2">2. Your online account</h2>
-<p data-k="p2">To manage your subscription, we store your email address, phone number, shop name, owner name, a device identifier, the number of items, and your subscription dates in our account service (Google Firebase). This is used only to run your account, prevent misuse of the free trial, and contact you about your subscription.</p>
+<p data-k="p2">To manage your subscription, we store your email address, phone number, shop name, owner name, a device identifier, the number of items, and your subscription dates in our account service (Supabase). This is used only to run your account, prevent misuse of the free trial, and contact you about your subscription.</p>
 
 <h2 data-k="s3">3. Google Drive backup (optional)</h2>
 <p data-k="p3">If you choose to connect Google Drive, the app saves backup files of your shop data to a folder called "Frosh POS Backups" in <strong>your own</strong> Google Drive. The app uses the limited <code>drive.file</code> permission, which means it can only see and manage the files it created itself. It cannot see any other files in your Drive. We never receive your backup files. You can stop the automatic backup at any time in the app, and remove the app's access in your Google Account settings.</p>
@@ -78,7 +78,7 @@ const T = {
     s1: '1. البيانات المحفوظة على جهازك',
     p1: 'بيانات محلك — المواد والأسعار والمبيعات والزبائن والديون والموردون وسجلات الصندوق والإعدادات — محفوظة على جهازك أنت. نحن لا نجمع هذه البيانات ولا نراها.',
     s2: '2. حسابك على الإنترنت',
-    p2: 'لإدارة اشتراكك، نحفظ بريدك الإلكتروني ورقم هاتفك واسم المحل واسم المالك ومعرّف الجهاز وعدد المواد وتواريخ اشتراكك في خدمة الحسابات لدينا (Google Firebase). تُستخدم هذه المعلومات فقط لتشغيل حسابك ومنع إساءة استخدام الفترة التجريبية المجانية والتواصل معك بخصوص اشتراكك.',
+    p2: 'لإدارة اشتراكك، نحفظ بريدك الإلكتروني ورقم هاتفك واسم المحل واسم المالك ومعرّف الجهاز وعدد المواد وتواريخ اشتراكك في خدمة الحسابات لدينا (Supabase). تُستخدم هذه المعلومات فقط لتشغيل حسابك ومنع إساءة استخدام الفترة التجريبية المجانية والتواصل معك بخصوص اشتراكك.',
     s3: '3. النسخ الاحتياطي على Google Drive (اختياري)',
     p3: 'إذا اخترت ربط Google Drive، يحفظ التطبيق ملفات النسخ الاحتياطي لبيانات محلك في مجلد اسمه «Frosh POS Backups» داخل Google Drive <strong>الخاص بك</strong>. يستخدم التطبيق الصلاحية المحدودة <code>drive.file</code>، أي أنه يستطيع رؤية وإدارة الملفات التي أنشأها بنفسه فقط، ولا يستطيع رؤية أي ملفات أخرى في Drive الخاص بك. نحن لا نستلم ملفات النسخ الاحتياطي أبداً. يمكنك إيقاف النسخ الاحتياطي التلقائي في أي وقت من داخل التطبيق، وإزالة صلاحية التطبيق من إعدادات حساب Google.',
     p3b: 'يلتزم التطبيق في استخدامه للمعلومات المستلمة من واجهات Google البرمجية بـ <a href="' + GPOL + '">سياسة بيانات المستخدم لخدمات Google API</a>، بما في ذلك متطلبات الاستخدام المحدود.',
@@ -104,7 +104,7 @@ const T = {
     s1: '١. ئەو زانیاریانەی لەسەر ئامێرەکەت هەڵدەگیرێن',
     p1: 'زانیارییەکانی دوکانەکەت — کاڵا، نرخ، فرۆش، کڕیار، قەرز، دابینکەر، تۆماری سندوق و ڕێکخستنەکان — لەسەر ئامێرەکەی خۆت هەڵدەگیرێن. ئێمە ئەم زانیاریانە کۆ ناکەینەوە و نایانبینین.',
     s2: '٢. هەژماری ئۆنلاینی تۆ',
-    p2: 'بۆ بەڕێوەبردنی بەشداریکردنەکەت، ئیمەیڵ، ژمارەی مۆبایل، ناوی دوکان، ناوی خاوەن، ناسنامەی ئامێر، ژمارەی کاڵاکان و بەروارەکانی بەشداریکردنەکەت لە خزمەتگوزاریی هەژمارەکانماندا (Google Firebase) هەڵدەگرین. ئەمە تەنها بۆ کارپێکردنی هەژمارەکەت، ڕێگری لە خراپ بەکارهێنانی ماوەی تاقیکردنەوەی بەخۆڕایی، و پەیوەندیکردن پێتەوە دەربارەی بەشداریکردنەکەت بەکاردێت.',
+    p2: 'بۆ بەڕێوەبردنی بەشداریکردنەکەت، ئیمەیڵ، ژمارەی مۆبایل، ناوی دوکان، ناوی خاوەن، ناسنامەی ئامێر، ژمارەی کاڵاکان و بەروارەکانی بەشداریکردنەکەت لە خزمەتگوزاریی هەژمارەکانماندا (Supabase) هەڵدەگرین. ئەمە تەنها بۆ کارپێکردنی هەژمارەکەت، ڕێگری لە خراپ بەکارهێنانی ماوەی تاقیکردنەوەی بەخۆڕایی، و پەیوەندیکردن پێتەوە دەربارەی بەشداریکردنەکەت بەکاردێت.',
     s3: '٣. پاشەکەوت لە Google Drive (ئارەزوومەندانە)',
     p3: 'ئەگەر Google Drive ببەستیتەوە، بەرنامەکە فایلی پاشەکەوتی زانیارییەکانی دوکانەکەت لە بوخچەیەکدا بە ناوی «Frosh POS Backups» لە Google Driveی <strong>خۆتدا</strong> هەڵدەگرێت. بەرنامەکە ڕێگەپێدانی سنووردار <code>drive.file</code> بەکاردەهێنێت، واتە تەنها دەتوانێت ئەو فایلانە ببینێت و بەڕێوەیان ببات کە خۆی دروستی کردوون، و ناتوانێت هیچ فایلێکی تری Driveەکەت ببینێت. ئێمە هەرگیز فایلە پاشەکەوتەکانت وەرناگرین. لە هەر کاتێکدا دەتوانیت پاشەکەوتی خۆکار لە ناو بەرنامەکەدا ڕابگریت، و ڕێگەپێدانی بەرنامەکە لە ڕێکخستنەکانی هەژماری Google لابەریت.',
     p3b: 'بەکارهێنانی بەرنامەکە بۆ ئەو زانیاریانەی لە APIەکانی Googleەوە وەریدەگرێت پابەندە بە <a href="' + GPOL + '">سیاسەتی زانیاریی بەکارهێنەری خزمەتگوزارییەکانی Google API</a>، لەوانە مەرجەکانی بەکارهێنانی سنووردار.',

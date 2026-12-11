@@ -336,9 +336,15 @@
 </div>
 
 <script>
-const API_KEY = 'AIzaSyADBCkhPUUJHeDNGp1WYi9zJjAXiJA9m14';
-const PROJECT = 'shop-pos-fc953';
-const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+// Online server (Supabase). The publishable key is public — safe to keep in the page.
+const SUPA_URL = 'https://mjlrdmaqohxoqzlmclvo.supabase.co';
+const SUPA_KEY = 'sb_publishable_i2JpCJCIB1awjDyj89dr1w_1umKu6xP';
+// Calls a server function (supabase/setup.sql).
+function rpc(fn, args) {
+  return fetch(`${SUPA_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify(args),
+  });
+}
 
 const T = {
   en: { loading:'Loading…', notFound:'This shop was not found. Check the link.', closed:'This shop is not taking orders right now.',
@@ -401,31 +407,23 @@ function store_set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } c
 function t(k) { return (T[lang] || T.en)[k] || T.en[k] || k; }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-// Firestore REST values
+// Values: dates are saved as {"__t": "<UTC time>"}
 function dec(v) {
-  if (!v || typeof v !== 'object') return null;
-  if ('stringValue' in v) return v.stringValue;
-  if ('integerValue' in v) return Number(v.integerValue);
-  if ('doubleValue' in v) return Number(v.doubleValue);
-  if ('booleanValue' in v) return v.booleanValue;
-  if ('timestampValue' in v) return new Date(v.timestampValue);
-  if ('nullValue' in v) return null;
-  if ('mapValue' in v) { const o = {}; const f = v.mapValue.fields || {}; for (const k in f) o[k] = dec(f[k]); return o; }
-  if ('arrayValue' in v) return (v.arrayValue.values || []).map(dec);
-  return null;
+  if (Array.isArray(v)) return v.map(dec);
+  if (v && typeof v === 'object') {
+    const k = Object.keys(v);
+    if (k.length === 1 && typeof v.__t === 'string') return new Date(v.__t);
+    const o = {}; for (const x of k) o[x] = dec(v[x]); return o;
+  }
+  return v;
 }
-function enc(v, intKeys) {
-  if (v === null || v === undefined) return { nullValue: null };
-  if (v instanceof Date) return { timestampValue: v.toISOString() };
-  if (typeof v === 'boolean') return { booleanValue: v };
-  if (typeof v === 'number') return { doubleValue: v };
-  if (typeof v === 'string') return { stringValue: v };
-  if (Array.isArray(v)) return { arrayValue: { values: v.map(x => enc(x, intKeys)) } };
-  const fields = {};
-  for (const k in v) fields[k] = (intKeys && intKeys.includes(k) && typeof v[k] === 'number') ? { integerValue: String(Math.round(v[k])) } : enc(v[k], intKeys);
-  return { mapValue: { fields } };
+function enc(v) {
+  if (v instanceof Date) return { __t: v.toISOString() };
+  if (Array.isArray(v)) return v.map(enc);
+  if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = enc(v[k]); return o; }
+  return v === undefined ? null : v;
 }
-function fieldsOf(doc) { const o = {}; const f = (doc && doc.fields) || {}; for (const k in f) o[k] = dec(f[k]); return o; }
+function fieldsOf(doc) { return (doc && doc.data) ? dec(doc.data) : {}; }
 
 function money(n) {
   const d = (store && store.decimals) || 0;
@@ -503,10 +501,12 @@ $('drawerBg').onclick = closeDrawer;
 async function load() {
   if (!slug) return showState(t('notFound'));
   try {
-    const res = await fetch(`${BASE}/stores/${encodeURIComponent(slug)}?key=${API_KEY}`);
-    if (res.status === 404 || res.status === 403) return showState(t('notFound'));
+    const res = await rpc('doc_get', { p: `stores/${slug}` });
+    if (res.status === 401 || res.status === 403) return showState(t('notFound'));
     if (!res.ok) throw new Error(res.status);
-    store = fieldsOf(await res.json());
+    const doc = await res.json();
+    if (!doc) return showState(t('notFound'));
+    store = fieldsOf(doc);
   } catch (e) { return showState(t('failed')); }
   items = (store.items || []).filter(i => i && i.n);
   applyOffers();
@@ -525,7 +525,7 @@ async function loadPack(i) {
   if (isNaN(i) || loadedPacks.has(i) || loadingPacks.has(i)) return;
   loadingPacks.add(i);
   try {
-    const res = await fetch(`${BASE}/stores/${encodeURIComponent(slug)}/photos/${i}?key=${API_KEY}`);
+    const res = await rpc('doc_get', { p: `stores/${slug}/photos/${i}` });
     if (res.ok) { Object.assign(photos, fieldsOf(await res.json()).p || {}); loadedPacks.add(i); }
   } catch (e) {} finally { loadingPacks.delete(i); }
   fillPhotos();
@@ -909,11 +909,8 @@ function checkout() {
     };
     sending = true; $('send').disabled = true; $('send').textContent = t('sending');
     try {
-      const fields = enc(order, ['k', 'q']).mapValue.fields;
-      const res = await fetch(`${BASE}/orders?key=${API_KEY}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
-      });
-      if (res.status === 403) { sending = false; $('send').disabled = false; $('send').textContent = t('send'); return err(t('refused')); }
+      const res = await rpc('doc_add', { col: 'orders', fields: enc(order) });
+      if (res.status === 401 || res.status === 403) { sending = false; $('send').disabled = false; $('send').textContent = t('send'); return err(t('refused')); }
       if (!res.ok) throw new Error(res.status);
       cart = {}; store_set(`cart_${slug}`, cart);
       renderGrid(); renderCartBar();

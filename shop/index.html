@@ -929,6 +929,25 @@ function checkout() {
 
 setLang(store_get('shop_lang', null) || 'ckb');
 load();
+
+// Keep stock and prices fresh while the page stays open: quietly re-read the shop
+// every minute (and when the customer comes back to the tab). The cart is kept.
+async function refresh() {
+  if (!store || !slug || sending || document.hidden) return;
+  try {
+    const res = await rpc('doc_get', { p: `stores/${slug}` });
+    if (!res.ok) return;
+    const doc = await res.json();
+    if (!doc) return;
+    store = fieldsOf(doc);
+  } catch (e) { return; }
+  items = (store.items || []).filter(i => i && i.n);
+  applyOffers();
+  for (const k in cart) { const it = itemOf(k); if (!it || (isPackKey(k) && !hasPacks(it))) delete cart[k]; }
+  render();
+}
+setInterval(refresh, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script>
 </body>
 </html>
